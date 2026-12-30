@@ -13,7 +13,8 @@ CI (`.github/workflows/ci.yml`) runs every gate inside a digest-pinned container
 (Go / Node / JDK) so CI and a laptop execute byte-identical toolchains, and is
 green on `main` (verified 2026-12-30, after the repository went public).
 `docs/receipts/run9-local-ci-mirror.sh` reproduces the CI-shaped jobs offline.
-Nothing here publishes or deploys; the publish job is inert on purpose.
+The one outward-facing job publishes the relay image to Docker Hub - `latest` on gated
+merges to main, the version tag on `v*` pushes (D69); nothing here deploys.
 
 ## Commands
 

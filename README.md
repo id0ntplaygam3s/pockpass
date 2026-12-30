@@ -32,8 +32,9 @@ implementations are gated against the same test vectors.
 
 ## Quick start
 
-The relay image is on Docker Hub (<https://hub.docker.com/r/id0ntplaygam3s/pockpass-relay>;
-pin the tag to a digest for production). The root `docker-compose.yml` starts it behind
+The relay image is on Docker Hub (<https://hub.docker.com/r/id0ntplaygam3s/pockpass-relay>):
+CI publishes `latest` on every gated merge to main and the version tag on each `v*`
+release; pin the tag to a digest for production. The root `docker-compose.yml` starts it behind
 a digest-pinned Tailscale sidecar on a private bridge network: TLS on your tailnet,
 no open ports, no certificates to manage:
 
@@ -108,7 +109,7 @@ Measurement history lives in the git history and `docs/DECISIONS.md`.
 | [Android install](docs/ANDROID_INSTALL.md) | Build and install the phone app |
 | [Protocol](docs/PROTOCOL.md) | The specification — the contract all three implementations are gated against |
 | [Privacy](docs/PRIVACY.md) | What the software collects (nothing), where the credential travels, the permissions it asks for |
-| [Decisions](docs/DECISIONS.md) | Why the spec says what it says (D1...D68) |
+| [Decisions](docs/DECISIONS.md) | Why the spec says what it says (D1...D69) |
 
 ## Development
 
