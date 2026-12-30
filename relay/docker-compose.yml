@@ -1,0 +1,43 @@
+# Relay deployment behind TLS-terminating reverse proxy
+#
+# Use this compose file to run the relay on any machine reachable by the phone.
+# The TLS front (Caddy or nginx) terminates TLS and forwards to the relay on
+# plaintext ws://127.0.0.1:8080. The phone connects to wss://<host>:443.
+
+version: "3.8"
+
+services:
+  # ---- Relay (plaintext ws) ----
+  relay:
+    image: pockpass-relay:latest          # build from relay/Dockerfile
+    build:
+      context: ..
+      dockerfile: relay/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Extension ID from extension/manifest.json key (base64 of RSA-2048 SPKI)
+      EXT_ID: "fdimhliihoogdmfajjnakhookoecgldh"
+      # Rate-limit key: only trust XFF from the proxy
+      TRUSTED_PROXIES: "127.0.0.1"
+      # Require the proxy to set X-Forwarded-Proto: https
+      REQUIRE_TLS_HEADER: "true"
+    ports:
+      - "127.0.0.1:8080:8080"            # only loopback — behind the TLS front
+
+  # ---- TLS front (Caddy) ----
+  # Caddy provisions Let's Encrypt certs automatically.
+  # For tailnet-only (Tailscale Serve) replace this service with the tailscale
+  # `serve` command and skip the Caddy container.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

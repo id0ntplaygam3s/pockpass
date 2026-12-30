@@ -1,0 +1,11 @@
+# The image ships exactly one static binary (see Dockerfile), so nothing that is not
+# needed to compile the package belongs in the build context: not the tests, not the
+# operator's .env, not scratch output.
+*_test.go
+.env
+.env.local
+*.log
+*.tmp
+coverage.out
+Dockerfile
+.dockerignore

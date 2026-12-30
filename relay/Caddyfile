@@ -1,0 +1,13 @@
+# Caddyfile for Pockpass relay TLS front
+#
+# Replace relay.example.com with your domain or tailnet hostname.
+# For Tailscale Serve, use `tailscale serve` instead of this container.
+
+relay.example.com {
+    reverse_proxy 127.0.0.1:8080 {
+        transport http {
+            read_timeout 120s
+            idle_timeout 120s
+        }
+    }
+}

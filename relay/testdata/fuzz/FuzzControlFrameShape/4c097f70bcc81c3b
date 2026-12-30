@@ -1,0 +1,6 @@
+go test fuzz v1
+string("❁赌赌ᰲ❁\uee03㍃슴療㰲❁\uee03㍃슴療㒣")
+string("0")
+string("0")
+string("0")
+string("0")
