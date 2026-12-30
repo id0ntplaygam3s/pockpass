@@ -3,8 +3,10 @@
 Status: **proposal only.** No code, no spec text, no constant and no blocker status was
 changed to write it. Every number below is either a value the repository already carries,
 cited in the block at the end, or a measurement from
-`docs/receipts/task9-58-pairing-window-probe.log`, produced by
+`task9-58-pairing-window-probe`, produced by
 `docs/receipts/probes/run-pairing-window-probe.sh` against a real relay container.
+
+*The `task9-58-pairing-window-probe` log cited above was purged from the tree and from the repository history on 2026-12-30, ahead of the repository going public; it survives only in the owner's pre-publication backup.*
 
 This memo complements `docs/proposals/pairing-design.md` and does not re-open its findings
 F1-F3. That memo answers *what the four clocks mean* and *what removing the read-idle
@@ -73,7 +75,7 @@ the origin, asks for biometrics and HPKE-seals a credential — and the relay re
 phone's upgrade with 403 `session_unavailable`, one answer for "unknown" and "expired" so
 the difference is not disclosed (§9).
 
-`docs/receipts/task9-58-pairing-window-probe.log` measures this at `T = 60`, against a
+`task9-58-pairing-window-probe` measures this at `T = 60`, against a
 relay image built from `9e91549` (digest `sha256:35a4a77c…` in the receipt header, 0 dirty
 files under `relay/` at that run):
 

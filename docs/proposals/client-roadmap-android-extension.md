@@ -6,6 +6,8 @@ here, because §12.3 forbids client HPKE code until Phase 0 is signed off, and t
 is a human act (B5). Everything below is either measured in this run, quoted from the
 specification, or labelled as a question.
 
+*A note on receipt names: the `task9-…` logs cited in this memo were purged from the tree and from the repository history on 2026-12-30, ahead of the repository going public; they survive only in the owner's pre-publication backup. The names are kept as the historical record; the memo summarises each measurement.*
+
 ## 1. What exists today, counted rather than described
 
 | Area | Tracked files | State |
@@ -18,7 +20,7 @@ specification, or labelled as a question.
 The Android side is 8 Kotlin sources under `android/crypto-core/src/pockpass/crypto/` plus 2
 under `pockpass/vectors/` — 10 `.kt` files in all, which is the number the grammar gate
 floors — re-measured in this run at `514 checks, 0 failed`
-(`docs/receipts/task9-92-kotlin-recheck.log`). What that core covers is bytes, hex, origin
+(`task9-92-kotlin-recheck`). What that core covers is bytes, hex, origin
 canonicalisation, the QR payload, the credential layout, the info parameter, HPKE seal/open
 and the ack (`Qr`, `Origin`, `CredentialLayout`, `Info`, `Hpke`, `AckFormat`, `Bytes`). What
 it does not contain is any of: a camera or QR scanner, a biometric prompt, a Keystore or
@@ -59,7 +61,7 @@ branch.
 **A-1 Prove the Kotlin gate would notice a wrong core. Closed by measurement in this run.**
 Today `514 checks, 0 failed` says the harness agrees with a corpus it is given. Run 5
 measured the other half in a scratch tree with a scratch copy of the toolchain cache
-(`docs/receipts/task9-95-kotlin-sensitivity.log`): one second added to the §4.8 expiry
+(`task9-95-kotlin-sensitivity`): one second added to the §4.8 expiry
 window makes the harness name `qr_window_1709683200_1709683351` and exit 1; an 11-character
 §4.3 label swapped for another 11-character label makes it report both digests and exit 1; a
 corpus row edited by hand stops the run before the Kotlin core is even compiled. The sampled
@@ -73,7 +75,7 @@ regenerate - turns out to be enforced already: `run-kotlin-vectors.sh` regenerat
 `vectors.tsv` from the committed corpora inside the pinned Node image and diffs it before
 compiling, the same rule the doc gates apply to `docs/vectors/vectors.json`. Run 5 proved
 that stage is not decorative (the third control in
-`docs/receipts/task9-95-kotlin-sensitivity.log`: a one-digit edit to a row id, exit 1, "is
+`task9-95-kotlin-sensitivity`: a one-digit edit to a row id, exit 1, "is
 not what gen-kotlin-cases.mjs generates"). What remains open is upstream: where
 `docs/vectors/vectors.json` and the RFC 9180 text under `docs/receipts/rfc9180/` came from
 is B7's and B13's question, and a client gate inherits it.
@@ -143,7 +145,7 @@ before a browser is involved.
 One ordering the worker has to survive, measured in this run rather than assumed: the relay
 will forward a phone credential to an extension connection that has not yet sent its `auth`
 frame, and in that ordering §5.3.1 row F is never armed
-(`docs/receipts/task9-96-relay-review-probes.log`). The worker therefore cannot be written
+(`task9-96-relay-review-probes`). The worker therefore cannot be written
 as a sequence - `auth_result`, then `peer_joined`, then a binary frame - because the binary
 frame can arrive first, and the deadline the worker would otherwise rely on does not exist
 for that session. Whether the relay should hold the credential is a protocol decision; the
@@ -204,7 +206,7 @@ is exercised rather than assumed.
 **The mutable image hazard.** Run 5's first smoke run failed one group, and the cause was a
 local mutable tag holding the relay binary of an older commit — measured by reproducible
 builds in `docs/receipts/probes/run-smoke-image-staleness.sh` and receipted as
-`docs/receipts/task9-93-smoke-image-staleness.log`. Every future client smoke group inherits
+`task9-93-smoke-image-staleness`. Every future client smoke group inherits
 this: a client test that runs against "whatever image is tagged locally" can certify a
 binary that no longer exists in the tree. CI is not exposed, because
 `.github/workflows/ci.yml` builds its own image and passes the tag in; a client harness must
@@ -213,7 +215,7 @@ do the same thing for the same reason.
 **A review that turned into measurements, and the findings it produced.** Run 4's relay
 review was a reading. Run 5 probed the same questions in a container against a scratch copy
 of `relay/`, and the results are receipted as
-`docs/receipts/task9-96-relay-review-probes.log`: a credential is forwarded to an
+`task9-96-relay-review-probes`: a credential is forwarded to an
 unauthenticated extension socket; row F is not armed in that ordering; two frames from one
 role close the session as complete; the §5.6 limiter bounds rows per key and not keys; the
 peer that never authenticated gets the close code but no `relay_error` frame; the log calls
@@ -224,7 +226,7 @@ while writing client code.
 
 **A fresh checkout is not a working test bed.** The same run measured that a new worktree
 fails two doc-gate sections until `npm ci --ignore-scripts` installs the pinned Node
-dependencies (`docs/receipts/task9-94-run5-gate-sweep.log`). The extension track is the
+dependencies (`task9-94-run5-gate-sweep`). The extension track is the
 place that matters most: its corpus and its future client both depend on `@hpke/core`, so
 "how do I get a working tree" belongs in the extension's own setup notes, not in a footnote.
 
@@ -248,7 +250,7 @@ reusing the corpora rather than making new ones.
 It writes no client code, no manifest, no gate, no floor, and no blocker status. It changes
 no timeout, no dependency pin and no assertion. Its own finding is R1: §6.5's grace period
 has no implementation and no test. R2 to R7 are recorded in
-`docs/receipts/task9-96-relay-review-probes.log` and are named here only because the client
+`task9-96-relay-review-probes` and are named here only because the client
 plan inherits them; they belong to that receipt, not to this memo. A-6's floor consequence
 is priced here and decided nowhere. All of them are decisions rather than defects an
 overnight run may resolve. Its device and browser statements are UNVERIFIED by construction
