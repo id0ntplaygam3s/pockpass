@@ -1233,7 +1233,7 @@ hpke-js explicitly validates these vectors in its test suite. Bouncy Castle's HP
 ### 11.3 CI Cross-Implementation Gate
 
 **Gate: no Android or extension HPKE implementation may proceed until this gate passes.** The gate itself
-exists and passes (measured 2026-11-30, `docs/receipts/task2-04-docgates.log`); what is blocked is the client
+exists and passes (measured 2026-11-30; receipt purged 2026-12-30); what is blocked is the client
 code on the other side of it (§12.2, B4, B5).
 
 The CI pipeline verifies cross-implementation interoperability between hpke-js (Node) and Bouncy Castle (JVM)

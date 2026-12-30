@@ -117,7 +117,8 @@ bash docs/receipts/run9-local-ci-mirror.sh   # the CI-shaped jobs, offline
 - **Receipt culture.** Every claim in the README and docs traces to a gate
   harness in `docs/receipts/`, a decision in `docs/DECISIONS.md`, or a dated
   commit. The raw receipts of the internal development runs were purged from
-  the tree on 2026-12-30 and remain readable in the git history.
+  the tree on 2026-12-30; the public history does not carry them, and they
+  survive only in the owner's pre-publication backup.
   `docs/gate-minimums.txt` (D41) is the floor table behind the invariant
   above; raising a floor is a decision recorded in the same commit.
 - **CI runs on the public repository.** The Actions billing block that paused

@@ -7,7 +7,7 @@ options, and a recommendation. A decision is only made when it is written into
 Until then the recommendation here is a draft input, and `check-proposal-citations.py`
 audits every symbol this document claims exists.
 
-Two conventions used throughout:
+Three conventions used throughout:
 
 - **measured** = a command ran in run 4 and its output is a committed file in
 `docs/receipts/`;
@@ -15,6 +15,8 @@ Two conventions used throughout:
 - **UNVERIFIED** = no such command ran, with the reason named. `GATE_MINIMUMS_EXIT=4` in an
 earlier receipt is an invocation error (D51), not a measurement, and is not cited as one
 here.
+
+- **purged receipt** = a `task9-…` log whose committed file was retired on 2026-12-30, ahead of the repository going public; the name is kept where it is cited, and the file itself survives only in the owner's pre-publication backup.
 
 ---
 
@@ -63,7 +65,7 @@ device run at all, makes option 2 affordable and option 1 weaker.
 that title are not the same object, and `pairing-design.md` F3 already showed the read-idle
 removal changed no resource ceiling.
 
-**Measured, in that memo and in `docs/receipts/task9-58-pairing-window-probe.log`.** With
+**Measured, in that memo and in `task9-58-pairing-window-probe`.** With
 `ttl = 60`, the relay ended the session 60.71 s after creating it, and a phone that joined
 at 65.0 s still satisfies §4.8 step 8 (`now - expiry = +5 s`, tolerance 30) and got `403
 session_unavailable` - read twice, because Node's `WebSocket` hides a refused handshake's
@@ -256,7 +258,7 @@ client/server boundary is being measured, and whether the fix belongs in the tes
 or in the relay.
 
 **Measured.** Phase D: 4 failures in 150 repetitions
-(`docs/receipts/task9-54-go-gate-stage-order.log`). Phase G: 0 red in 260 repetitions of
+(`task9-54-go-gate-stage-order`). Phase G: 0 red in 260 repetitions of
 the §5.3 test on its own (`task9-60`, `task9-62`, the second with the container capped to
 one CPU); 3 and 1 red in 25-repetition whole-suite runs (`task9-64`, `task9-66`); 17 red
 in 25 whole-suite repetitions with `GOGC=1` (`task9-71`), and 0 red in 25 with `GOGC=off`
@@ -333,10 +335,10 @@ ages are text, the recorded dates are committed, and the clock is neither. The d
 therefore grows by one every day while no file in the repository changes.
 
 **Measured.** Today 7 of the 13 rows sit exactly at the 2-day tolerance and 6 at 1, with
-the check green (`docs/receipts/task9-76-pin-chain.log` part A2: `SPEC_PIN_DATES PASS`).
+the check green (`task9-76-pin-chain` part A2: `SPEC_PIN_DATES PASS`).
 A probe that mutates only a `git archive HEAD` copy
 (`docs/receipts/probes/run-pin-age-drift.sh`,
-`docs/receipts/task9-65-pin-age-drift.log`) planted a wrong claim and the check caught
+`task9-65-pin-age-drift`) planted a wrong claim and the check caught
 it, then re-ran with the clock advanced 24 h: 7 rows fail and the check exits 1. The
 check is wired only at `.github/workflows/ci.yml`; `run-doc-gates.sh` does not run it
 and no floor in `docs/gate-minimums.txt` names it, so the local sweep stays green while
@@ -370,7 +372,7 @@ record, not a daily measurement.
 text, or is it an artifact handed down from a fetch nobody committed?
 
 **Measured** (`docs/receipts/probes/run-pin-chain-comparison.sh`,
-`docs/receipts/task9-76-pin-chain.log`, run end to end in a scratch copy against
+`task9-76-pin-chain`, run end to end in a scratch copy against
 `dab1239`, leaving `dirty files under docs/receipts/provenance afterwards: 0`): offline
 the chain is green - 13 dated pins `PIN_AGE_OK`, `PIN_DECLARATION_OK`, five
 `DIGEST_MATCH`, `SPEC_PIN_DATES PASS`. Re-fetched today it fails three ways:
@@ -416,7 +418,7 @@ the tree?
 
 **Measured** (`docs/receipts/probes/run-citation-baseline-drift.sh`, self-hash
 `a9484980c89d631b3be42e7556bb13c47aabf001f49c3e1bdce2bad5f19a0eb1`, four `git archive`
-copies, `docs/receipts/task9-80-citation-baseline-drift.log`): in the repository the
+copies, `task9-80-citation-baseline-drift`): in the repository the
 gate resolves 149/149 citations and exits 0; in the harness's baseline scratch it
 resolves 113/149 and exits 1, because the harness copies nine named files plus
 `docs/proposals/*.md`, and the memos cite 26 distinct files that list does not contain.
@@ -424,7 +426,7 @@ The case was green at `fd609f9` and is red at `4eb1631`, `dab1239` and `d1f8793`
 the drift began with the memo this run added, and the floors that notice it are rows 57
 and 59 of `docs/gate-minimums.txt`, which floor `CANARIES_PASS` at 86 and
 `CITATION_CANARIES_PASS` at 8 against the smallest number in the receipt set: today's
-`docs/receipts/task9-79-canary.log` prints 85 and 7, and no older green canary receipt
+`task9-79-canary` prints 85 and 7, and no older green canary receipt
 can cancel that minimum.
 
 **Option 1 - make the baseline a fair copy.** Replace the fixed list with the whole
