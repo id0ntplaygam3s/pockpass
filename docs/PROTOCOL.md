@@ -172,21 +172,21 @@ does not move when the calendar does, and it can only change when a pin changes.
 
 | Pinned item | Published | Age at pin | Measured from |
 |---|---|---|---|
-| `@hpke/core@1.10.1` | 2026-11-08 | 21 d | registry.npmjs.org `time` map |
-| `@hpke/dhkem-x25519@1.8.1` | 2026-11-08 | 21 d | registry.npmjs.org `time` map |
-| `@hpke/common@1.13.0` (transitive) | 2026-11-07 | 22 d | registry.npmjs.org `time` map |
-| `github.com/gorilla/websocket v1.5.3` (vendored) | 2024-06-14 | 898 d | proxy.golang.org `v1.5.3.info` |
-| `org.bouncycastle:bcprov-jdk18on:1.87` | 2026-11-11 | 18 d | repo1.maven.org `maven-metadata.xml` + jar `Last-Modified` |
-| `com.google.crypto.tink:tink-android:1.17.0` (§3.4, Phase 2 only, still unused) | 2025-03-13 | 626 d | repo1.maven.org jar `Last-Modified` (Maven publishes no release date for it) |
-| Kotlin compiler 2.2.0 (JVM/Kotlin gates only) | 2025-06-23 | 524 d | api.github.com JetBrains/kotlin releases |
-| `golang 1.25.14` / `golang:1.25.14-bookworm` | 2026-08-19 | 103 d | go.dev release page; image annotation 2026-08-19 |
-| Node 22.23.4 / `node:22.23.4` | 2026-10-20 | 41 d | nodejs.org `dist/index.json`; image created 2026-11-05 |
-| Alpine 3.23 branch / `alpine:3.23` (the image is 3.23.8) | 2025-12-03 | 362 d | alpinelinux.org/releases, v3.23 branch; image created 2026-11-05 |
-| `tailscale/tailscale:v1.104.7` | 2026-11-12 | 17 d | api.github.com tailscale/tailscale releases (youngest pin in the table) |
-| Temurin `jdk-21.0.5+11` / `eclipse-temurin:21.0.5_11-jdk` | 2024-10-16 | 774 d | api.github.com adoptium/temurin21-binaries releases; image created 2025-01-22 |
-| `actions/checkout` v7.0.1, pinned as commit `3d3c42e5…` | 2026-07-20 | 132 d | api.github.com actions/checkout releases |
+| `@hpke/core@1.10.1` | 2026-11-08 | 52 d | registry.npmjs.org `time` map |
+| `@hpke/dhkem-x25519@1.8.1` | 2026-11-08 | 52 d | registry.npmjs.org `time` map |
+| `@hpke/common@1.13.0` (transitive) | 2026-11-07 | 52 d | registry.npmjs.org `time` map |
+| `github.com/gorilla/websocket v1.5.3` (vendored) | 2024-06-14 | 929 d | proxy.golang.org `v1.5.3.info` |
+| `org.bouncycastle:bcprov-jdk18on:1.87` | 2026-11-11 | 49 d | repo1.maven.org `maven-metadata.xml` + jar `Last-Modified` |
+| `com.google.crypto.tink:tink-android:1.17.0` (§3.4, Phase 2 only, still unused) | 2025-03-13 | 657 d | repo1.maven.org jar `Last-Modified` (Maven publishes no release date for it) |
+| Kotlin compiler 2.2.0 (JVM/Kotlin gates only) | 2025-06-23 | 555 d | api.github.com JetBrains/kotlin releases |
+| `golang 1.25.14` / `golang:1.25.14-bookworm` | 2026-08-19 | 133 d | go.dev release page; image annotation 2026-08-19 |
+| Node 22.23.4 / `node:22.23.4` | 2026-10-20 | 71 d | nodejs.org `dist/index.json`; image created 2026-11-05 |
+| Alpine 3.23 branch / `alpine:3.23` (the image is 3.23.8) | 2025-12-03 | 392 d | alpinelinux.org/releases, v3.23 branch; image created 2026-11-05 |
+| `tailscale/tailscale:v1.104.7` | 2026-11-12 | 47 d | api.github.com tailscale/tailscale releases (youngest pin in the table) |
+| Temurin `jdk-21.0.5+11` / `eclipse-temurin:21.0.5_11-jdk` | 2024-10-16 | 805 d | api.github.com adoptium/temurin21-binaries releases; image created 2025-01-22 |
+| `actions/checkout` v7.0.1, pinned as commit `3d3c42e5…` | 2026-07-20 | 163 d | api.github.com actions/checkout releases |
 
-The smallest margin is `tailscale/tailscale:v1.104.7` at 17 d and `bcprov-jdk18on:1.87` at 18 d, both
+The smallest margin is `tailscale/tailscale:v1.104.7` at 47 d and `bcprov-jdk18on:1.87` at 49 d, both
 above the 14-day rule; `docs/receipts/m1-2026-12-02-b12-anchored-pin-age.md` lists the margin for every
 row and the anchor each margin is measured from.
 

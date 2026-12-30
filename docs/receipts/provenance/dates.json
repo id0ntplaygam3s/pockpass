@@ -2,13 +2,13 @@
   "generated_by": "docs/receipts/provenance/trim-cache.py",
   "items": {
     "@hpke/common": {
-      "age_at_pin_days": 22,
+      "age_at_pin_days": 52,
       "dist_integrity": "sha512-PqaJR89RWJQmt/WOGuBLrcrtXtEMbWu91XIbxDjKDTDgKvqvhlxOzQ9BAf9a0Q+yqqbTtQ0pK6KUyVi2WMehbA==",
       "latest_published": "2026-11-07T21:53:42.059Z",
       "latest_tag": "1.13.0",
       "pin_declared_in": "docs/vectors/package-lock.json",
-      "pinned_at_commit": "151c769f3f7d27cff24148deeba31ad6bf8cb649",
-      "pinned_at_commit_date": "2026-11-29T22:08:28Z",
+      "pinned_at_commit": "227cf7ba1668a36ca26a9b6b63c8dc22d9f34604",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2026-11-07T21:53:42.059Z",
       "pinned_version": "1.13.0",
       "source": "https://registry.npmjs.org/@hpke%2fcommon",
@@ -16,13 +16,13 @@
       "versions_published_after_the_pin": []
     },
     "@hpke/core": {
-      "age_at_pin_days": 21,
+      "age_at_pin_days": 52,
       "dist_integrity": "sha512-VZOk0rHC4vPsbW/fIRz7Q2IviSl0+9dRhP9yi/PmkKVKjj4vZDs1ufkN47twBFLZmiw37YFtTqBrxKAI7dlOrg==",
       "latest_published": "2026-11-08T00:21:31.961Z",
       "latest_tag": "1.10.1",
       "pin_declared_in": "docs/vectors/package-lock.json",
-      "pinned_at_commit": "151c769f3f7d27cff24148deeba31ad6bf8cb649",
-      "pinned_at_commit_date": "2026-11-29T22:08:28Z",
+      "pinned_at_commit": "227cf7ba1668a36ca26a9b6b63c8dc22d9f34604",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2026-11-08T00:21:31.961Z",
       "pinned_version": "1.10.1",
       "source": "https://registry.npmjs.org/@hpke%2fcore",
@@ -30,13 +30,13 @@
       "versions_published_after_the_pin": []
     },
     "@hpke/dhkem-x25519": {
-      "age_at_pin_days": 21,
+      "age_at_pin_days": 52,
       "dist_integrity": "sha512-bAshBoHmVKJY8MQdl09E8dRsfPUfWwniqCOCAOAN6IlUZzpZFI/QG6hAXqIQpu/XNDPSl0tXYBocq4423whXpg==",
       "latest_published": "2026-11-08T01:04:32.499Z",
       "latest_tag": "1.8.1",
       "pin_declared_in": "docs/vectors/package-lock.json",
-      "pinned_at_commit": "151c769f3f7d27cff24148deeba31ad6bf8cb649",
-      "pinned_at_commit_date": "2026-11-29T22:08:28Z",
+      "pinned_at_commit": "227cf7ba1668a36ca26a9b6b63c8dc22d9f34604",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2026-11-08T01:04:32.499Z",
       "pinned_version": "1.8.1",
       "source": "https://registry.npmjs.org/@hpke%2fdhkem-x25519",
@@ -44,7 +44,7 @@
       "versions_published_after_the_pin": []
     },
     "JetBrains/kotlin": {
-      "age_at_pin_days": 524,
+      "age_at_pin_days": 555,
       "first_tags_on_the_release_page": [
         {
           "published": "2026-11-25T10:43:53Z",
@@ -68,14 +68,14 @@
         }
       ],
       "pin_declared_in": "android/crypto-core/scripts/run-kotlin-vectors.sh",
-      "pinned_at_commit": "582db68af488fba9ed6793489d0931892eaaea91",
-      "pinned_at_commit_date": "2026-11-30T03:10:15Z",
+      "pinned_at_commit": "50a56974df45c81841fdf5a1c70f7f5fc5ad11ff",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2025-06-23T13:11:56Z",
       "pinned_tag": "v2.2.0",
       "source": "https://api.github.com/repos/JetBrains/kotlin/releases"
     },
     "actions/checkout": {
-      "age_at_pin_days": 132,
+      "age_at_pin_days": 163,
       "first_tags_on_the_release_page": [
         {
           "published": "2026-07-20T15:10:05Z",
@@ -99,15 +99,15 @@
         }
       ],
       "pin_declared_in": ".github/workflows/ci.yml",
-      "pinned_at_commit": "c39b487a66880bd4ca2fc5f8df27180f81e0f713",
-      "pinned_at_commit_date": "2026-11-30T02:13:07Z",
+      "pinned_at_commit": "33031914230bf3c0b7e4e4befc0726f9280d6c36",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2026-07-20T15:10:05Z",
       "pinned_tag": "v7.0.1",
       "source": "https://api.github.com/repos/actions/checkout/releases",
       "tag_object_sha": "3d3c42e5aac5ba805825da76410c181273ba90b1"
     },
     "adoptium/temurin21-binaries": {
-      "age_at_pin_days": 774,
+      "age_at_pin_days": 805,
       "first_tags_on_the_release_page": [
         {
           "published": "2025-10-23T19:54:37Z",
@@ -131,14 +131,14 @@
         }
       ],
       "pin_declared_in": "docs/vectors/jvm/run-hpke-interop.sh",
-      "pinned_at_commit": "ff553f60e83943604bf4b063838785bb2c7dfa4b",
-      "pinned_at_commit_date": "2026-11-30T02:34:36Z",
+      "pinned_at_commit": "227cf7ba1668a36ca26a9b6b63c8dc22d9f34604",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2024-10-16T16:34:23Z",
       "pinned_tag": "jdk-21.0.5+11",
       "source": "https://api.github.com/repos/adoptium/temurin21-binaries/releases"
     },
     "alpinelinux.org": {
-      "age_at_pin_days": 362,
+      "age_at_pin_days": 392,
       "alpine_branches_listed": [
         "3.24",
         "3.23",
@@ -147,17 +147,17 @@
       ],
       "branch_released": "2025-12-03",
       "pin_declared_in": "relay/Dockerfile",
-      "pinned_at_commit": "b09e76c1fbef0064664db97b94bc7c7dd5fd508e",
-      "pinned_at_commit_date": "2026-11-30T02:12:58Z",
+      "pinned_at_commit": "5b6ce226e9cce133b0bcb0919c8ddbebec8c2633",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_branch": "3.23",
       "source": "https://alpinelinux.org/releases/"
     },
     "com.google.crypto.tink:tink-android": {
-      "age_at_pin_days": 626,
+      "age_at_pin_days": 657,
       "jar_last_modified_raw": "Thu, 13 Mar 2025 13:46:20 GMT",
       "pin_declared_in": "docs/PROTOCOL.md",
-      "pinned_at_commit": "daa5282638c625c61b4797e511f29b2c82e72b3a",
-      "pinned_at_commit_date": "2026-11-29T21:01:48Z",
+      "pinned_at_commit": "227cf7ba1668a36ca26a9b6b63c8dc22d9f34604",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2025-03-13T13:46:20Z",
       "pinned_version": "1.17.0",
       "registry_latest": "1.24.0",
@@ -192,7 +192,7 @@
       ]
     },
     "github.com/gorilla/websocket": {
-      "age_at_pin_days": 898,
+      "age_at_pin_days": 929,
       "origin": {
         "Hash": "ce903f6d1d961af3a8602f2842c8b1c3fca58c4d",
         "Ref": "refs/tags/v1.5.3",
@@ -200,14 +200,14 @@
         "VCS": "git"
       },
       "pin_declared_in": "relay/go.mod",
-      "pinned_at_commit": "bc678539b3ee9f0ebd88922373128c560442c089",
-      "pinned_at_commit_date": "2026-11-30T01:47:10Z",
+      "pinned_at_commit": "5b6ce226e9cce133b0bcb0919c8ddbebec8c2633",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2024-06-14T03:18:03Z",
       "pinned_version": "v1.5.3",
       "source": "https://proxy.golang.org/github.com/gorilla/websocket/@v/v1.5.3.info"
     },
     "golang": {
-      "age_at_pin_days": 103,
+      "age_at_pin_days": 133,
       "go_branch_lines_on_the_page": [
         {
           "branch": "go1.27",
@@ -232,14 +232,14 @@
         "go1.25.14"
       ],
       "pin_declared_in": "relay/Dockerfile",
-      "pinned_at_commit": "b09e76c1fbef0064664db97b94bc7c7dd5fd508e",
-      "pinned_at_commit_date": "2026-11-30T02:12:58Z",
+      "pinned_at_commit": "5b6ce226e9cce133b0bcb0919c8ddbebec8c2633",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2026-08-19",
       "pinned_version": "go1.25.14",
       "source": "https://go.dev/doc/devel/release.html"
     },
     "nodejs.org": {
-      "age_at_pin_days": 41,
+      "age_at_pin_days": 71,
       "first_entries_in_the_index": [
         {
           "date": "2026-11-25",
@@ -267,20 +267,20 @@
         }
       ],
       "pin_declared_in": ".github/workflows/ci.yml",
-      "pinned_at_commit": "c39b487a66880bd4ca2fc5f8df27180f81e0f713",
-      "pinned_at_commit_date": "2026-11-30T02:13:07Z",
+      "pinned_at_commit": "33031914230bf3c0b7e4e4befc0726f9280d6c36",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2026-10-20",
       "pinned_tarball_sha256_from_SHASUMS256": "1805bcd35e6815559bd2eb97db438d3fdb0eb3a5e6a977b7c1badca76337e9ce",
       "pinned_version": "22.23.4",
       "source": "https://nodejs.org/dist/index.json"
     },
     "org.bouncycastle:bcprov-jdk18on": {
-      "age_at_pin_days": 18,
+      "age_at_pin_days": 49,
       "jar_last_modified": "2026-11-11T10:24:46Z",
       "jar_last_modified_raw": "Wed, 11 Nov 2026 10:24:46 GMT",
       "pin_declared_in": "docs/vectors/jvm/run-hpke-interop.sh",
-      "pinned_at_commit": "ff553f60e83943604bf4b063838785bb2c7dfa4b",
-      "pinned_at_commit_date": "2026-11-30T02:34:36Z",
+      "pinned_at_commit": "227cf7ba1668a36ca26a9b6b63c8dc22d9f34604",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2026-11-11T10:28:06Z",
       "pinned_version": "1.87",
       "published_sha256": "12d2d3dd82a9ec15e92ec7c7943ee64f6097c6dc12c07e984f1693b77565b9aa\n",
@@ -298,7 +298,7 @@
       ]
     },
     "tailscale/tailscale": {
-      "age_at_pin_days": 17,
+      "age_at_pin_days": 47,
       "first_tags_on_the_release_page": [
         {
           "published": "2026-11-12T22:56:51Z",
@@ -322,8 +322,8 @@
         }
       ],
       "pin_declared_in": "docker-compose.yml",
-      "pinned_at_commit": "a77c87297568270d24425b3afcae8490f8669aa3",
-      "pinned_at_commit_date": "2026-11-30T02:12:58Z",
+      "pinned_at_commit": "33031914230bf3c0b7e4e4befc0726f9280d6c36",
+      "pinned_at_commit_date": "2026-12-30T20:48:26Z",
       "pinned_published": "2026-11-12T22:56:51Z",
       "pinned_tag": "v1.104.7",
       "source": "https://api.github.com/repos/tailscale/tailscale/releases"
