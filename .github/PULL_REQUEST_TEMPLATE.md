@@ -5,8 +5,9 @@
 ## Gates
 
 <!-- Tick the gates you ran for the area(s) you touched and paste the measured
-     output or a receipt path. GitHub Actions is billing-blocked, so use the
-     local mirror (docs/receipts/run9-local-ci-mirror.sh), not an Actions run. -->
+     output or a receipt path. The local mirror is the standing pre-merge rule:
+     run docs/receipts/run9-local-ci-mirror.sh before merging; the Actions run
+     on main is the post-merge evidence. -->
 
 - [ ] Relay: `gofmt -l` clean, `go vet`, `go test -race`, `staticcheck`
 - [ ] Extension: `protocol` / `hpke` / `fill` / `targeted-fill` /
