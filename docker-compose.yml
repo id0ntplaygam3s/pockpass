@@ -1,0 +1,86 @@
+# Self-hosted pockpass relay with a Tailscale sidecar (PROTOCOL.md §5, §12.2).
+#
+# Layout: the relay serves plain HTTP on the compose network only, never on a host
+# port. The tailscale service publishes it as HTTPS on your tailnet, terminates TLS,
+# and adds X-Forwarded-Proto and X-Forwarded-For. Because REQUIRE_TLS_HEADER is true,
+# the relay refuses any request that is not TLS, and because TRUSTED_PROXIES names this
+# network (PROTOCOL.md §5.1.1 rule 1), it believes that sidecar's forwarded headers and
+# no other peer's. Reach the relay without going through the sidecar and it answers 403
+# tls_required; the smoke suite's tls-unnamed group measures exactly that refusal.
+#
+# The sidecar's own address on this network is what gets believed, so the network below
+# declares its subnet explicitly: with an auto-assigned subnet the address moves when the
+# project name moves, and a TRUSTED_PROXIES row that no longer names the sidecar fails
+# closed (every request 403) rather than open. If you change the subnet, change
+# POCKPASS_TRUSTED_PROXIES with it. After `docker compose up`, the command
+# `docker network inspect <project>_tailnet` shows the address the relay is told to trust.
+#
+# Copy .env.example to .env, fill in the three values, then:
+#   docker compose up --build        # start
+#   curl -k https://<tailscale-magicdns-name>/health
+# See docs/DEPLOYMENT.md "Self-hosting the relay" for the full runbook.
+
+services:
+  relay:
+    image: pockpass-relay:phase1          # publish a digest-pinned image for real deployments
+    build:
+      context: ./relay
+    restart: unless-stopped
+    environment:
+      LISTEN_ADDR: 0.0.0.0:8080
+      POCKPASS_EXT_ID: ${POCKPASS_EXT_ID:?POCKPASS_EXT_ID must be set in .env}
+      POCKPASS_EXT_TOKEN: ${POCKPASS_EXT_TOKEN:?POCKPASS_EXT_TOKEN must be set in .env}
+      REQUIRE_TLS_HEADER: "true"          # only a peer named below may deliver requests
+      # §5.1.1 rule 1: the header is evidence only about a peer this list names. The
+      # tailscale service contacts the relay from the tailnet network below, so that
+      # subnet is the proxy. Override it (or the subnet) if you rebuild the network;
+      # an unparseable entry, or a prefix that covers every address, makes the relay
+      # refuse to start rather than trust the world.
+      TRUSTED_PROXIES: ${POCKPASS_TRUSTED_PROXIES:-10.220.0.0/24}
+      RELAY_KEEPALIVE_SECONDS: "20"       # spec 5.3.1 row H liveness write, 5..300
+      # Spec 5.3.1 phase deadlines. Each is capped at the remaining session lifetime
+      # at the moment it is armed, and a value outside 5..120 makes the relay refuse
+      # to start. IDLE_TIMEOUT_SECONDS is no longer a knob (docs/DECISIONS.md D31): a
+      # relay configured with it exits at startup rather than silently ignoring it.
+      PHONE_SEND_TIMEOUT_SECONDS: "10"    # row D: bound phone sends the credential
+      ACK_TIMEOUT_SECONDS: "60"           # row F: extension answers with the ack; shipped default matches the extension's offer-window default so the relay does not end the pairing before the offer a person was promised
+      LOG_LEVEL: info
+    networks: [tailnet]
+    # Deliberately no "ports:" block: the relay must not be reachable from a host
+    # interface, only through the tailscale service.
+
+  tailscale:
+    # Digest-pinned: v1.104.7 (stable channel, published 2026-11-12) is what was
+    # resolved and verified with `docker buildx imagetools inspect`.
+    image: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
+    restart: unless-stopped
+    hostname: pockpass-relay              # becomes <name>.<tailnet>.ts.net
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:?TS_AUTHKEY must be set in .env}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SERVE_CONFIG: /tailscale/serve.json
+      TS_USERSPACE: "false"
+      TS_DEFAULT_ROUTE_OUT: "off"         # the relay needs no internet route at all
+      TS_ACCEPT_DNS: "false"
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./tailscale/serve.json:/tailscale/serve.json:ro
+    devices:
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    networks: [tailnet]
+    depends_on:
+      - relay
+
+volumes:
+  tailscale-state:
+
+networks:
+  tailnet:
+    # Declared with an explicit subnet so TRUSTED_PROXIES can name the sidecar's address
+    # deterministically. Nothing here is published to a host interface: the relay has no
+    # "ports:" block, so this subnet exists only inside the compose project.
+    ipam:
+      config:
+        - subnet: 10.220.0.0/24

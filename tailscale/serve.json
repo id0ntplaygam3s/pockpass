@@ -1,0 +1,20 @@
+{
+  "TCP": {
+    "443": {
+      "TLS": {
+        "Terminat": {
+          "Enabled": true
+        }
+      }
+    }
+  },
+  "Web": {
+    "${TS_CERT_DOMAIN}:443": {
+      "Handlers": {
+        "/": {
+          "Handler": "http://relay:8080"
+        }
+      }
+    }
+  }
+}

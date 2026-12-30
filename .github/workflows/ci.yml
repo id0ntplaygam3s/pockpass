@@ -1,0 +1,579 @@
+# Phase 1 CI: the gates PROTOCOL.md §12.2 requires of the relay.
+#
+# Every gate runs inside a pinned container image instead of the runner's own
+# toolchain, so CI and a maintainer's laptop execute byte-identical Go and Node
+# versions (the same commands the local gate harnesses run). Nothing here
+# publishes, deploys, or contacts a registry: the publish job is inert unless a human
+# deliberately fills it in (see the comment in that job).
+name: ci
+
+on:
+  push:
+    # `overnight/*` so the branch this work is done on runs the same gates as main; the runner is
+    # the only place the CI-shaped harnesses can be measured (D38). `product/mvp-20261201` is the
+    # MVP product line, so it runs the identical gates rather than a special case of them.
+    branches: ["main", "overnight/*", "product/mvp-20261201"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Pinned by image digest, both published more than two weeks before this file.
+  GO_IMAGE: golang:1.25.14-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437
+  NODE_IMAGE: node:22.23.4@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f
+  JDK_IMAGE: eclipse-temurin:21.0.5_11-jdk@sha256:d59ca4960a17035592a5c928343ba56862ea6067929da4e776d7a0f4ec26aa44
+  STATICCHECK: honnef.co/go/tools/cmd/staticcheck@v0.7.0
+
+jobs:
+  # ------------------------------------------------------- gofmt, go vet, checks
+  lint:
+    name: gofmt, go vet, staticcheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: gofmt, go vet, staticcheck
+        run: |
+          # Git settings are scoped to this container only, through GIT_CONFIG_COUNT/KEY_n/VALUE_n, so the
+          # checkout is never reconfigured on the runner. Why they are needed: a GitHub runner is the mount
+          # owner uid while a root container performs the build, which is exactly the shape git 2.35.2+ calls
+          # "dubious ownership"; a tool that stamps build metadata from git - staticcheck does - then fails
+          # with "-: error obtaining VCS status: exit status 128". That failure, and this setting turning it
+          # green, are both reproduced locally in the same container image and staticcheck version:
+          # docs/receipts/ci-2026-12-01-container-ownership.md. GIT_CONFIG_COUNT is required - without it the
+          # key/value pair is silently ignored (measured). No -buildvcs=false here: the build keeps its VCS stamp.
+          docker run --rm -v "$PWD:/work" -v pockpass-go-cache:/root/.cache/go -w /work/relay \
+            -e GOCACHE=/root/.cache/go/build -e GOMODCACHE=/root/.cache/go/mod \
+            -e GOFLAGS=-mod=vendor -e STATICCHECK='${{ env.STATICCHECK }}' \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/work \
+            '${{ env.GO_IMAGE }}' bash -c '
+              set -eo pipefail
+              # gofmt -l prints nothing on stdout when a file does not even parse, and a failure
+              # inside `$( )` cannot reach the enclosing shell, so `test -z "$(gofmt -l ...)"` calls
+              # an unparseable file clean. The status is tested first; the parse error is kept.
+              if ! gofmt -l $(ls *.go) > /tmp/gofmt.out 2>/tmp/gofmt.err; then
+                echo "GOFMT_CRASHED"
+                cat /tmp/gofmt.err
+                exit 1
+              fi
+              if [ -s /tmp/gofmt.out ]; then
+                echo "GOFMT_DIRTY"
+                cat /tmp/gofmt.out
+                gofmt -d $(ls *.go)
+                exit 1
+              fi
+              echo GOFMT_CLEAN
+              go vet ./...
+              # GOFLAGS is cleared for the install: -mod=vendor would refuse to fetch
+              # a tool that is not part of the module vendor tree. Beware when editing this
+              # block: an apostrophe here closes the single-quoted container body, and the rest
+              # of these lines then run on the runner instead of inside the pinned image.
+              env GOFLAGS="" GOMODCACHE=/root/.cache/go/mod go install "${STATICCHECK}"
+              export PATH="$PATH:/root/go/bin"
+              staticcheck -version
+              staticcheck ./...
+            '
+
+  # ---------------------------------------------------------------------- tests
+  test:
+    name: go test -race
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: unit, race and seeded fuzz tests
+        run: |
+          docker run --rm -v "$PWD:/work" -v pockpass-go-cache:/root/.cache/go -w /work/relay \
+            -e GOCACHE=/root/.cache/go/build -e GOMODCACHE=/root/.cache/go/mod \
+            -e GOFLAGS=-mod=vendor \
+            '${{ env.GO_IMAGE }}' bash -c '
+              set -eo pipefail
+              go test -race -count=1 -timeout 300s ./...
+            '
+
+  # ------------------------------------------------------------------ fuzzing
+  fuzz:
+    # Bounded runs, not a continuous campaign: each target must survive 15 s of random
+    # input without panicking, which is what §9 (malformed input) demands. The seed
+    # corpus in fuzz_test.go always runs afterwards.
+    name: bounded fuzz of the parsing paths
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: fuzz every Fuzz* target
+        run: |
+          docker run --rm -v "$PWD:/work" -v pockpass-go-cache:/root/.cache/go -w /work/relay \
+            -e GOCACHE=/root/.cache/go/build -e GOMODCACHE=/root/.cache/go/mod \
+            -e GOFLAGS=-mod=vendor \
+            '${{ env.GO_IMAGE }}' bash -c '
+              set -eo pipefail
+              targets=$(go test -list . | grep -oE "^Fuzz[A-Za-z0-9]+$")
+              test -n "$targets" || { echo "no fuzz targets found"; exit 1; }
+              for t in $targets; do
+                echo "=== fuzzing $t"
+                go test -run "^$" -fuzz "^${t}\$" -fuzztime=15s -fuzzminimizetime=1s
+              done
+              go test -run "Fuzz" -count=1
+            '
+
+  # ------------------------------------------------- spec / vector consistency
+  vectors:
+    name: spec worked examples, origin corpus, QR generator
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Depth 0: the credential scan in this job reads every blob reachable from HEAD, because a
+          # credential removed by a later commit still lives in the superseded blob it replaced.
+          fetch-depth: 0
+      - name: consistency checks
+        # The vector generator uses the pinned hpke-js libraries, so the locked
+        # dependencies are installed inside the same pinned Node image every run.
+        run: |
+          docker run --rm -v "$PWD:/work" -v pockpass-npm-cache:/root/.npm -w /work \
+            '${{ env.NODE_IMAGE }}' bash -c '
+              set -eo pipefail
+              (cd docs/vectors && npm ci --no-audit --no-fund --loglevel=error)
+              node docs/vectors/check-doc-vectors.mjs
+              node docs/vectors/check-origins.mjs
+              # The shared A-label grammar of 7.4 rule 5 is what the origin corpus, the
+              # extension and the Android app all depend on, so its own gate runs here too:
+              # the codec against the published RFC 3492 constants and examples, the committed
+              # errata record against the committed RFC text, and the pinned code point table
+              # against the generator that produces it inside this pinned image.
+              node docs/vectors/check-punycode.mjs
+              node docs/vectors/rfc3492-errata.mjs --source docs/receipts/punycode/rfc3492-errata.html --check
+              node docs/vectors/gen-unicode-label-classes.mjs --check
+              node docs/vectors/gen-vectors.js
+            '
+      - name: the generated vectors must not drift
+        # The checks above compare the document with the *committed* vectors.json, so the
+        # regenerated file has to be byte-identical to it or the gate is comparing a copy.
+        run: git diff --exit-code -- docs/vectors/vectors.json docs/vectors/qr-binary.bin docs/vectors/qr-base64url.txt
+      - name: every gate in this workflow must be able to fail it
+        # A gate that prints a failing row and still exits 0 is not a gate. This step audits the
+        # workflow file itself, so a later edit that pipes a gate through `tail`, or drops `set -e`
+        # from a container shell, fails here instead of quietly succeeding.
+        run: python3 docs/receipts/check-ci-status-propagation.py
+      - name: committed text must not name one machine
+        # Receipts are evidence, and a receipt that records an expanded home directory names the
+        # account that ran the gate. Harnesses print ${HOME}/... instead (D38).
+        run: python3 docs/receipts/check-no-machine-paths.py
+      - name: committed text must not carry credential material
+        # A private key outside the test-vector corpus, a provider token, a credential assigned a
+        # literal value. The corpus's own fixture values are exempted by reading them out of the
+        # committed corpus artifacts, so the exemption cannot drift from the corpus; token shapes are
+        # exempt nowhere. The scan runs 20 controls on itself before it may report a clean repository,
+        # and refuses if it read too little. This step reads full history: superseded versions of a
+        # tracked file are where a credential a later commit removed still lives, and the checkout
+        # above fetches the whole history so CI can read it. The exemption table is read here for the
+        # same reason it is read locally, and a row that licenses nothing is refused (B15).
+        run: python3 docs/receipts/check-committed-secrets.py --min-files 230 --min-blobs 400 --min-corpus 4
+      - name: the shipped trusted-proxy setting must match the network it names
+        # spec 5.1.1: a forwarded X-Forwarded-Proto counts only from a peer named in TRUSTED_PROXIES.
+        # One setting is written in four files (docker-compose.yml, docs/PROTOCOL.md, README.md,
+        # .env.example), and a drift between the named prefix and the compose subnet fails closed -
+        # every request 403 tls_required - so it reads like a broken client. This step reads the
+        # compose file's own default, applies relay/config.go's parse rules, compares it with the
+        # declared subnet, and requires the three documents to describe the same value. The gate
+        # plants three drifts in its own copies and refuses if it cannot catch them (D39), and it
+        # exits 2 rather than skipping if PyYAML is missing, so it cannot pass by not running.
+        run: python3 docs/receipts/check-compose-trusted-proxies.py
+      - name: a proposal's claims about the code must still be evidenced
+        # docs/proposals/ is read by a reviewer and acted on. Each proposal names the code its claims
+        # rest on, in a machine-readable citation block; this step requires every cited symbol to still
+        # exist in the cited file and floors the number of citations, so a later edit that renames or
+        # deletes what a memo relies on fails here instead of leaving the memo asserting it.
+        run: python3 docs/receipts/check-proposal-citations.py
+
+  # ------------------------- origin corpus: regenerated by both stacks at once
+  origins:
+    name: origin corpus regenerated by the WHATWG stack and the JVM stack
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: create the scratch directory as the runner
+        # The step below, and the copy step further down (`cp docs/vectors/jvm/origins-corpus.tsv
+        # .ci-scratch/jvm/`), both write inside .ci-scratch/jvm: one from a container, one from the runner.
+        # Nothing in the job made that directory from the runner's own account before the copy, so the copy
+        # writes into a directory only containers had created - and on a GitHub runner the checkout belongs
+        # to the runner account while the containers run as root, which are different uids. Creating it here,
+        # as the runner, makes it writable from both sides (root writes anything; the runner owns it).
+        # What is verified and what is not: the step order is read from this file, and the permission class is
+        # plain POSIX; the message in the run that failed is not readable from this machine (docs/BLOCKERS.md
+        # B2), so the link from this change to that run is recorded as UNVERIFIED rather than asserted.
+        # A local replay of the job's steps in order is in docs/receipts/ci-2026-12-01-origins-after.log.
+        run: mkdir -p .ci-scratch/jvm
+      - name: the candidate list both stacks must run
+        # docs/vectors/jvm/candidates.tsv is a generated file and is deliberately not committed,
+        # so it is derived here, in the mounted workspace, before any JDK step can consume it.
+        # A container that runs Node cannot start a container, which is why gen-origins.mjs runs
+        # in a prepare phase, a JDK phase, and a merge phase instead of one command.
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work '${{ env.NODE_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              node docs/vectors/gen-origins.mjs --prepare-only --jvm-build-dir /work/.ci-scratch/jvm'
+      - name: the JVM reference canonicalises every candidate
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work/.ci-scratch/jvm '${{ env.JDK_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              javac OriginCanonicalise.java OriginCorpus.java
+              java OriginCorpus --emit candidates.tsv' > docs/vectors/jvm/java-results.tsv
+      - name: Node merges the two stacks into the corpus
+        # An accepted case is an input where both stacks return the same origin byte for byte; a
+        # rejected case is rejected by both; a disagreement makes gen-origins exit non-zero.
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work '${{ env.NODE_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              node docs/vectors/gen-origins.mjs --jvm-none --jvm-build-dir /work/.ci-scratch/jvm
+              node docs/vectors/check-origins.mjs'
+      - name: the JVM re-checks the corpus it just helped produce
+        run: |
+          cp docs/vectors/jvm/origins-corpus.tsv .ci-scratch/jvm/
+          docker run --rm -v "$PWD:/work" -w /work/.ci-scratch/jvm '${{ env.JDK_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              javac OriginCanonicalise.java OriginCorpus.java
+              java OriginCorpus --check origins-corpus.tsv'
+      - name: the regenerated corpus must be the committed corpus
+        # The corpus is the contract the extension and the app both consume. If regenerating it
+        # from the two reference stacks produces different bytes, either a stack drifted or the
+        # candidate list changed: both are a decision to record, not a merge to accept.
+        run: |
+          git diff --exit-code -- docs/vectors/origins.json docs/vectors/origins-candidates.json docs/vectors/unicode-label-classes.tsv
+          rm -rf .ci-scratch
+
+  # ---------------------------- the two A-label grammars, compared at scale
+  a-label-grammar:
+    name: seeded A-label grammar differential, Node transcription vs JVM transcription
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: create the scratch directory as the runner
+        # This job's first step asks Node to write the case list to /work/.ci-scratch/fuzz/punycode-cases.tsv,
+        # a path that does not exist in a fresh checkout (the directory is gitignored and nothing created it).
+        # Measured on a scratch checkout of this commit: the step exits 1 with
+        # "ENOENT: no such file or directory, open '/work/.ci-scratch/fuzz/punycode-cases.tsv'" at
+        # docs/vectors/fuzz-origins.mjs:242. Two changes fix it: this step creates the directory as the
+        # runner, and fuzz-origins.mjs now prepares the directory it writes into before writing (see
+        # docs/receipts/ci-2026-12-01-ci-jobs.md for both the reproduction and the green replay).
+        run: mkdir -p .ci-scratch/fuzz
+      - name: Node generates the seeded label set (valid, mutated, noise)
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work '${{ env.NODE_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              node docs/vectors/fuzz-origins.mjs --emit-jvm-cases /work/.ci-scratch/fuzz/punycode-cases.tsv'
+      - name: the pinned JDK decides the same labels with its own transcription
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work/.ci-scratch/fuzz '${{ env.JDK_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              javac OriginCanonicalise.java OriginCorpus.java
+              java OriginCorpus --punycode punycode-cases.tsv' > .ci-scratch/fuzz/jvm-verdicts.tsv
+      - name: every label must get the same verdict from both transcriptions
+        # The case list is a function of the seed alone, so this run regenerates exactly the
+        # labels the JDK above judged, and any difference in verdict or reject reason fails here.
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work '${{ env.NODE_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              node docs/vectors/fuzz-origins.mjs --jvm-results /work/.ci-scratch/fuzz/jvm-verdicts.tsv'
+          rm -rf .ci-scratch
+
+  # --------------------------------------------- two HPKE implementations agree
+  cross-impl:
+    name: cross-implementation HPKE gate (hpke-js vs Bouncy Castle)
+    needs: [vectors]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: the committed RFC and errata texts re-derive the HPKE fixture
+        # Offline and without npm: the RFC Editor text of RFC 9180 and its errata record are
+        # committed under docs/receipts/rfc9180, and the two parsers must reproduce the committed
+        # fixture files byte for byte from them. A source whose digest has moved fails here rather
+        # than quietly changing what the fixture claims.
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work '${{ env.NODE_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              node docs/vectors/rfc9180-rfc-text.mjs --source docs/receipts/rfc9180/rfc9180.txt --check
+              node docs/vectors/rfc9180-errata.mjs --source docs/receipts/rfc9180/rfc9180-errata.html --check'
+      - name: Bouncy Castle recomputes every committed case
+        # JDK image pinned by digest; bcprov-jdk18on 1.87 is fetched only if the cache
+        # misses, and then checked against the sha256 pinned in the script and against
+        # the checksum Maven Central publishes for the same file.
+        run: bash docs/vectors/jvm/run-hpke-interop.sh
+      - name: Node reproduces its own cases, opens what the JVM sealed, compares
+        run: |
+          docker run --rm -v "$PWD:/work" -v pockpass-npm-cache:/root/.npm -w /work \
+            '${{ env.NODE_IMAGE }}' bash -c '
+              set -eo pipefail
+              (cd docs/vectors && npm ci --no-audit --no-fund --loglevel=error)
+              node docs/vectors/verify-cross-impl.mjs
+            '
+      - name: the artifacts must not drift
+        # The Node reference above re-derived every expected value from the case inputs;
+        # if a library release changed a byte, the committed artifacts now differ.
+        run: git diff --exit-code -- docs/vectors/cross-impl-bc.json
+
+  # -------------------------------------------- extension ID consistency
+  ext-id:
+    name: extension ID derived from manifest key and stale-reference scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: derive ID from manifest key and compare to committed file
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work '${{ env.NODE_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              node extension/scripts/gen-ext-id.mjs --check'
+      - name: no stale extension ID references in code files
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work '${{ env.NODE_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              node extension/scripts/check-ext-id-hardcoded.mjs'
+
+  # --------------------------------------------- extension protocol gates
+  ext-gates:
+    # The extension's own gates. This job exists because of a measured gap: 789422e changed
+    # canonicaliseOrigin so it accepted chrome-extension://, which is one of the frozen negative vectors
+    # of the PROTOCOL.md 7.4 table, and CI stayed green through that commit and eleven more, because no
+    # job ran extension/test/protocol.test.mjs. The origin-corpus job (188/188) checks the JS and Java
+    # grammars in docs/vectors/jvm/, not the module the extension actually loads, so a change to
+    # extension/protocol/origin.js was invisible. `extension/test/protocol.test.mjs` failed with 10/11
+    # suites and 392 checks at 57d0034 and 11/11 with 423 at the run-8 baseline.
+    #
+    # extension/test/browser.test.mjs is deliberately NOT run here: it reports BROWSER_GATE=BLOCKED and
+    # exits 2 unless it can drive a real Chromium that loads an unpacked MV3 extension, and this runner
+    # image has no browser. Making CI green by letting that file skip would be exactly the weakening this
+    # project forbids, so it stays a locally- and emulator-measured gate and says so out loud.
+    #
+    # extension/test/targeted-fill.test.mjs (round 1.17) is the opposite case: the badge pass and the chosen-
+    # field gates live inside the injected `fillLoginForm`, so they are measurable against a stub document.
+    # What it cannot measure — whether a real page renders a mark where the field is — is device work (§12n).
+    name: extension protocol, HPKE, fill and relay-setting gates
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: every extension gate in the pinned Node image
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work '${{ env.NODE_IMAGE }}' \
+            bash -c 'set -eo pipefail
+              node --version
+              node extension/test/protocol.test.mjs
+              node extension/test/hpke.test.mjs
+              node extension/test/fill.test.mjs
+              node extension/test/fill-census.test.mjs
+              node extension/test/fill-outcome.test.mjs
+              node extension/test/targeted-fill.test.mjs
+              node extension/test/logging.test.mjs
+              node extension/test/relay-settings.test.mjs
+              node extension/options/test-validator.mjs
+              node extension/scripts/check-vendor.mjs
+              node extension/scripts/check-test-only-strings.mjs
+              node extension/scripts/gen-ext-id.mjs --check
+              node extension/scripts/check-ext-id-hardcoded.mjs
+              node extension/scripts/build-test-extension.mjs
+              node extension/scripts/build-test-extension.mjs --check'
+
+  # --------------------------------------------- dependency pin provenance gate
+  provenance:
+    name: dependency pin ages, completeness, and image digest parity
+    runs-on: ubuntu-24.04
+    steps:
+      # actions/checkout defaults to a history-truncated clone. The pin-age gate measures an age at
+      # the commit that introduced each pin (D53), so it has to walk history; a truncated clone makes
+      # it refuse (PIN_AGE_HISTORY_UNAVAILABLE) rather than guess, and a refusal here would be a CI
+      # failure caused by the checkout, not by a dependency.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: every pin must be dated, at least 14 days old, and named consistently
+        # Offline: docs/receipts/provenance/dates.json is the committed record of what each
+        # registry said on 2026-11-30. A pin can only become too new when a human re-runs
+        # docs/receipts/provenance-fetch.sh, refreshes that file, and commits it.
+        # GIT_CONFIG_* names the mounted tree safe for git inside the container: the checkout is
+        # owned by the runner user, and git refuses to read a repository owned by another uid
+        # unless told otherwise. It licenses reading history; it licenses nothing else.
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/work \
+            '${{ env.NODE_IMAGE }}' \
+            python3 docs/receipts/provenance-summary.py --check
+      - name: the spec must not claim a package is older than two weeks without dating it
+        # PROTOCOL.md 3.2 is prose, so this checks the prose against the measured table: any
+        # version string the spec pins must appear in dates.json with a publication date, and each
+        # age must equal the age of the artifact at the commit that introduced the pin.
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/work \
+            '${{ env.NODE_IMAGE }}' \
+            python3 docs/receipts/check-spec-pin-dates.py
+
+  # ------------------------------------------------ relay build + live behaviour
+  smoke:
+    name: docker build plus the end-to-end smoke suite
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: build the image the compose file ships
+        run: docker build -t pockpass-relay:ci relay/
+      - name: smoke suite against a real container
+        # The suite runs 10 groups, each against its own freshly started container (the rate
+        # windows are per-IP, so a single container would trip its own limits): http, upgrade,
+        # phone-first, handshake, e2e, phone-race, auth-fail, tls, timeouts, limits. Keepalive
+        # forwarding is asserted inside handshake and phone-race. The timeouts group measures the
+        # spec 5.3.1 phase deadlines against a real container (rows C, D and F: which code each
+        # peer is told, and how long the session actually survived), and the run finishes with a
+        # container that must refuse to start because it is configured with the removed
+        # IDLE_TIMEOUT_SECONDS. Needs no credentials, sends nothing outside the runner. The suite
+        # talks HTTP and WebSocket in Node, so Node is fetched pinned to the same version the
+        # vectors job runs (22.23.4), and the download is checked against the checksum nodejs.org
+        # publishes for that exact release. Bumping it is a deliberate edit, not a tag that
+        # moved underneath the gate.
+        run: |
+          set -eo pipefail
+          NODE_VERSION=22.23.4 # pinned 2026-11-30; tarball sha256 1805bcd35e6815559bd2eb97db438d3fdb0eb3a5e6a977b7c1badca76337e9ce
+          node_sha="$(curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt" | grep " node-v${NODE_VERSION}-linux-x64.tar.xz$" | cut -d' ' -f1 || true)"
+          # The `|| true` is what lets the guard below say which thing went wrong: with pipefail the
+          # pipeline would abort on a missing line and the step would report only a non-zero exit.
+          test -n "$node_sha" || { echo "NODE_SHA_NOT_PUBLISHED node-v${NODE_VERSION}-linux-x64.tar.xz is not in SHASUMS256.txt"; exit 1; }
+          curl -fsSL -o node.tar.xz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz"
+          echo "$node_sha  node.tar.xz" | sha256sum -c -
+          mkdir -p "$HOME/.local"
+          tar -xJf node.tar.xz -C "$HOME/.local" --strip-components=1
+          export PATH="$HOME/.local/bin:$PATH"
+          node --version
+          bash docs/smoke/run-smoke.sh pockpass-relay:ci
+
+  # ---------------------------------------------------------- android build + unit tests (Q11)
+  # Builds the debug APK and runs JVM unit tests on the GitHub-hosted runner.
+  # Requirements: JDK 21, Android SDK (platforms/android-36, build-tools/36.0.0,
+  # licenses), Gradle 8.11.1 (via wrapper). The runner already has JDK 21; the
+  # Android SDK is installed via the official setup-android action.
+  android:
+    name: android build + unit tests
+    needs: [lint, test, fuzz, vectors, origins, a-label-grammar, cross-impl]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: accept Android SDK licenses
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          echo "8933bad161af4178b1185d1a37fbf41ea5269c55" > "$ANDROID_HOME/licenses/android-sdk-license"
+          echo "d56f5187479451eabf01fb78af6dfcb131a6481e" >> "$ANDROID_HOME/licenses/android-sdk-license"
+      - name: install Android SDK command-line tools
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          cd "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o commandlinetools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+          unzip -q commandlinetools.zip
+          mv cmdline-tools latest
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          echo y | sdkmanager --licenses >/dev/null 2>&1 || true
+      - name: install Android SDK platforms + build-tools
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" 2>&1
+      - name: fetch the Gradle wrapper jar and verify it against Gradle's published checksum
+        run: bash android/a1-shell/scripts/fetch-gradle-wrapper.sh
+      - name: assembleDebug + testDebugUnitTest
+        run: |
+          cd android/a1-shell
+          chmod +x gradlew
+          ./gradlew assembleDebug testDebugUnitTest 2>&1 | tee gradle-build.log
+      # The JVM unit tests are the reason `testDebugUnitTest` is not NO-SOURCE any more. Counted
+      # from the XML Gradle writes, not from a gradle stdout line, because a skipped task still
+      # prints BUILD SUCCESSFUL: only the result files say whether a test ran.
+      - name: report unit-test totals
+        run: |
+          python3 - <<'PY'
+          import glob, re
+          files = sorted(glob.glob("android/a1-shell/a1-shell/build/test-results/testDebugUnitTest/*.xml"))
+          if not files:
+              print("UNIT_TEST_RESULTS_MISSING testDebugUnitTest produced no XML")
+              raise SystemExit(1)
+          tests = skipped = failures = errors = 0
+          for path in files:
+              text = open(path, encoding="utf-8").read()
+              m = re.search(r'<testsuite[^>]*\btests="(\d+)"[^>]*\bskipped="(\d+)"'
+                            r'[^>]*\bfailures="(\d+)"[^>]*\berrors="(\d+)"', text)
+              if not m:
+                  print("UNIT_TEST_RESULTS_UNPARSEABLE %s" % path)
+                  raise SystemExit(1)
+              tests += int(m.group(1)); skipped += int(m.group(2))
+              failures += int(m.group(3)); errors += int(m.group(4))
+              name = re.search(r'<testsuite[^>]*\bname="([^"]+)"', text)
+              print("  suite=%s tests=%s skipped=%s failures=%s errors=%s"
+                    % (name.group(1), *m.groups()))
+          if tests == 0:
+              print("ANDROID_UNIT_TESTS tests=0 -> NO-SOURCE: the task compiled no test code")
+              raise SystemExit(1)
+          if failures or errors:
+              print("ANDROID_UNIT_TESTS tests=%d failures=%d errors=%d" % (tests, failures, errors))
+              raise SystemExit(1)
+          print("ANDROID_UNIT_TESTS suites=%d tests=%d skipped=%d failures=%d errors=%d"
+                % (len(files), tests, skipped, failures, errors))
+          PY
+      # android/a1-shell holds two copies of the same Kotlin: `a1-shell/src/` is what Gradle
+      # compiles, `src/` is a duplicate an earlier task left behind. Nothing compiles the second
+      # one, so a divergence would mean the tree a reader trusts is not the tree the APK is built
+      # from. Asserting equality is cheaper than deleting tracked files mid-run.
+      - name: the two android source trees must be identical
+        run: |
+          diff -r android/a1-shell/src android/a1-shell/a1-shell/src
+          diff -r android/a1-shell/res android/a1-shell/a1-shell/res
+          diff -r android/a1-shell/assets android/a1-shell/a1-shell/assets
+          diff android/a1-shell/AndroidManifest.xml android/a1-shell/a1-shell/AndroidManifest.xml
+          echo "DUPLICATE_TREE_IDENTICAL pairs=src,res,assets,AndroidManifest.xml"
+      - name: verify APK produced
+        run: |
+          test -f android/a1-shell/a1-shell/build/outputs/apk/debug/a1-shell-debug.apk
+          echo "APK size: $(stat -c%s android/a1-shell/a1-shell/build/outputs/apk/debug/a1-shell-debug.apk) bytes"
+      - name: upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: a1-shell-debug-apk
+          path: android/a1-shell/a1-shell/build/outputs/apk/debug/a1-shell-debug.apk
+      # M2b-3. The release build is the wss-only one, so it is built here as well: an unsigned release
+      # APK and an unsigned release bundle, from the committed source, by the same Gradle wrapper the
+      # debug build uses. CI holds no signing credentials (D-STORE-1), so both artifacts stay unsigned.
+      - name: assembleRelease + bundleRelease
+        run: |
+          cd android/a1-shell
+          ./gradlew assembleRelease bundleRelease 2>&1 | tee gradle-release.log
+      # The claim is read out of the artifact, not out of the source: aapt2 dumps the merged manifest
+      # the device would actually enforce. The script also refuses a trust-everything TLS manager
+      # anywhere but TlsPolicy.kt, where TlsPolicyTest measures what it does.
+      - name: the release build is wss-only
+        run: bash android/a1-shell/scripts/check-release-build.sh
+      - name: upload release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: a1-shell-release-unsigned-apk
+          path: android/a1-shell/a1-shell/build/outputs/apk/release/a1-shell-release-unsigned.apk
+
+  # ------------------------------------------------------------------- publish
+  # INERT ON PURPOSE. Publishing an image is a human decision: enable only after
+  # (1) the image is pinned by digest in docker-compose.yml and (2) registry
+  # credentials exist as repository secrets. Until then the `if` is a hard false and
+  # the step cannot run, even on a release tag.
+  #
+  # Which digest to pin, measured 2026-11-30: `docker build -q` prints the image *config*
+  # digest, and the config carries a build timestamp, so two builds of identical content
+  # print different digests. What was identical across rebuilds with the pinned base images
+  # is the layer set (RootFS.Layers). So: publish first, then pin the digest the registry
+  # reports for that published image, and never compare a local `docker build -q` line
+  # against a registry digest as if they were the same quantity. See DECISIONS D26.
+  publish-image:
+    name: publish relay image (disabled)
+    if: ${{ false && startsWith(github.ref, 'refs/tags/v') }}
+    # Every gate, not just the ones that happen to build the image. If publishing is ever
+    # enabled, a failing crypto or vectors gate must block it too.
+    needs: [lint, test, fuzz, vectors, origins, a-label-grammar, cross-impl, smoke]
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "image publishing is deliberately disabled; see the comment above"
+          exit 1
