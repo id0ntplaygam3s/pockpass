@@ -1,0 +1,526 @@
+================================================================
+checked: golang:1.25.14-bookworm@sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437
+checked-at: 2026-11-30 09:09:29Z
+Name:      docker.io/library/golang:1.25.14-bookworm
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:3b4a11519ad929d1e1d261a12cff056f0c85b735253d7d861346b9c6f8b36437
+           
+Manifests: 
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:c268a04d59aea0b180ed9946a658cfab9e7b3391dc90eed6e4969ccff98c851f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+  Annotations: 
+    org.opencontainers.image.version:         1.25.14-bookworm
+    com.docker.official-images.bashbrew.arch: amd64
+    org.opencontainers.image.base.digest:     sha256:f6a68ca746470d6eda3dcffe2e9852556d82b2476ac337fda49a944151d18952
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm-scm
+    org.opencontainers.image.created:         2026-08-19T17:49:34Z
+    org.opencontainers.image.revision:        3c304fa71690b894e0f610f4093c384e973a215d
+    org.opencontainers.image.source:          https://github.com/docker-library/golang.git#3c304fa71690b894e0f610f4093c384e973a215d:1.25/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/golang
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:85d7dc7e11b9017e5dc02b1f3bf42e8c8bdc945e42e7e3b06baf539e6bebc004
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: amd64
+    vnd.docker.reference.digest:              sha256:c268a04d59aea0b180ed9946a658cfab9e7b3391dc90eed6e4969ccff98c851f
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:7a38277378ca9376f7e33b8e6be87544ac3724e82c0b7303487b8a4fa7186885
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm/v7
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v7
+    org.opencontainers.image.base.digest:     sha256:f4b382d495a7ec8be503b54ccb855d45c6df402d40477ff12fb2ac01d53dd606
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm-scm
+    org.opencontainers.image.created:         2026-08-19T17:50:32Z
+    org.opencontainers.image.revision:        3c304fa71690b894e0f610f4093c384e973a215d
+    org.opencontainers.image.source:          https://github.com/docker-library/golang.git#3c304fa71690b894e0f610f4093c384e973a215d:1.25/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/golang
+    org.opencontainers.image.version:         1.25.14-bookworm
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:9f2205d269f8b96a6a1e9604492e4ef38367ea3490d6752001d38748c1967e9b
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v7
+    vnd.docker.reference.digest:              sha256:7a38277378ca9376f7e33b8e6be87544ac3724e82c0b7303487b8a4fa7186885
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:83fb73a52c2b487af429f55789e3610142c8e8055abe0c2285b77f1541bcf519
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64/v8
+  Annotations: 
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm-scm
+    org.opencontainers.image.created:         2026-08-19T17:48:34Z
+    org.opencontainers.image.revision:        3c304fa71690b894e0f610f4093c384e973a215d
+    org.opencontainers.image.source:          https://github.com/docker-library/golang.git#3c304fa71690b894e0f610f4093c384e973a215d:1.25/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/golang
+    org.opencontainers.image.version:         1.25.14-bookworm
+    com.docker.official-images.bashbrew.arch: arm64v8
+    org.opencontainers.image.base.digest:     sha256:4290d77f2efb22105839727af2a816a0aaba3ace690a10afd806e654bd78b1d3
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:7e2e73e0e7e472ed378d5019bde4dbe5b3c7f81e9dad87ec6a601ae82218310e
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm64v8
+    vnd.docker.reference.digest:              sha256:83fb73a52c2b487af429f55789e3610142c8e8055abe0c2285b77f1541bcf519
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:ed047874724e9865d0ae743a83111fb4d93aa74f570f2329375f97b97aeb51bf
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/386
+  Annotations: 
+    org.opencontainers.image.version:         1.25.14-bookworm
+    com.docker.official-images.bashbrew.arch: i386
+    org.opencontainers.image.base.digest:     sha256:6a34010c732b198409353b3e3e67984701cd875d9a8a0588897949bd6196e2c4
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm-scm
+    org.opencontainers.image.created:         2026-08-19T17:51:20Z
+    org.opencontainers.image.revision:        3c304fa71690b894e0f610f4093c384e973a215d
+    org.opencontainers.image.source:          https://github.com/docker-library/golang.git#3c304fa71690b894e0f610f4093c384e973a215d:1.25/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/golang
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:b11f04ba3955370cdb93d49e6f334fa0c78a3d9c70c6efa1f0cf3dca221d874d
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest:              sha256:ed047874724e9865d0ae743a83111fb4d93aa74f570f2329375f97b97aeb51bf
+    vnd.docker.reference.type:                attestation-manifest
+    com.docker.official-images.bashbrew.arch: i386
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:4ea4bd1b4fbb7192624bedaabab89a7dcb86702a48a3e5c0a0d12a0752b93ed4
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/ppc64le
+  Annotations: 
+    org.opencontainers.image.source:          https://github.com/docker-library/golang.git#3c304fa71690b894e0f610f4093c384e973a215d:1.25/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/golang
+    org.opencontainers.image.version:         1.25.14-bookworm
+    com.docker.official-images.bashbrew.arch: ppc64le
+    org.opencontainers.image.base.digest:     sha256:9fb762ef1dd3ed41d2ed37755d44f57edd1aac930205fa79710bef599973414f
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm-scm
+    org.opencontainers.image.created:         2026-08-19T18:36:13Z
+    org.opencontainers.image.revision:        3c304fa71690b894e0f610f4093c384e973a215d
+               
+  Name:        docker.io/library/golang:1.25.14-bookworm@sha256:eac29fb32a792d193d49070825cc79e137f236aa3b9fadfe367ed5fc8e0e9eb8
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: ppc64le
+    vnd.docker.reference.digest:              sha256:4ea4bd1b4fbb7192624bedaabab89a7dcb86702a48a3e5c0a0d12a0752b93ed4
+    vnd.docker.reference.type:                attestation-manifest
+================================================================
+checked: node:22.23.4@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f
+checked-at: 2026-11-30 09:09:29Z
+Name:      docker.io/library/node:22.23.4
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f
+           
+Manifests: 
+  Name:        docker.io/library/node:22.23.4@sha256:539d4d5b9c0df96bb9d1229264d358dc816e8592cb8867828a580b527e7ad0fa
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+  Annotations: 
+    org.opencontainers.image.version:         22
+    com.docker.official-images.bashbrew.arch: amd64
+    org.opencontainers.image.base.digest:     sha256:cba7fa3c133e3110d747518182a10a8f969691e6788abea5f454ce7f83de1542
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm
+    org.opencontainers.image.created:         2026-11-05T09:18:28Z
+    org.opencontainers.image.revision:        80f02a542da739e6a662451d1db66456a0dea253
+    org.opencontainers.image.source:          https://github.com/nodejs/docker-node.git#80f02a542da739e6a662451d1db66456a0dea253:22/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/node
+               
+  Name:        docker.io/library/node:22.23.4@sha256:007fcbf0dee361848cbcb44575cf117c165f9b7d61b9029724514fe0498b694d
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: amd64
+    vnd.docker.reference.digest:              sha256:539d4d5b9c0df96bb9d1229264d358dc816e8592cb8867828a580b527e7ad0fa
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/node:22.23.4@sha256:be90a32f33a43c238dd532f1ffa7c3d77470e78792fae3ad51d7de6fff73844a
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm/v7
+  Annotations: 
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm
+    org.opencontainers.image.created:         2026-11-05T11:15:10Z
+    org.opencontainers.image.revision:        80f02a542da739e6a662451d1db66456a0dea253
+    org.opencontainers.image.source:          https://github.com/nodejs/docker-node.git#80f02a542da739e6a662451d1db66456a0dea253:22/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/node
+    org.opencontainers.image.version:         22
+    com.docker.official-images.bashbrew.arch: arm32v7
+    org.opencontainers.image.base.digest:     sha256:762d1e97eed0debd4d582fe01149dcf75c7c0352bedebf39cdce28197cc779ea
+               
+  Name:        docker.io/library/node:22.23.4@sha256:2b74ccd4724e2ba49b0b57f9a6bf56fa81842e87325b9022840e7893c63c8586
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v7
+    vnd.docker.reference.digest:              sha256:be90a32f33a43c238dd532f1ffa7c3d77470e78792fae3ad51d7de6fff73844a
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/node:22.23.4@sha256:386131d80f111363058fd205ddde9f534fd824ae056aef18f32268433a211c9f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64/v8
+  Annotations: 
+    org.opencontainers.image.created:         2026-11-05T09:28:48Z
+    org.opencontainers.image.revision:        80f02a542da739e6a662451d1db66456a0dea253
+    org.opencontainers.image.source:          https://github.com/nodejs/docker-node.git#80f02a542da739e6a662451d1db66456a0dea253:22/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/node
+    org.opencontainers.image.version:         22
+    com.docker.official-images.bashbrew.arch: arm64v8
+    org.opencontainers.image.base.digest:     sha256:f719cedddb6ca673716cb4564b9298bbaa7fea8b4ae8a78e4ead2b2299ed6c62
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm
+               
+  Name:        docker.io/library/node:22.23.4@sha256:cb272cc49f85f60939b3eb37462a6d9c8740ce59f7041114349650ddfcd827c1
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm64v8
+    vnd.docker.reference.digest:              sha256:386131d80f111363058fd205ddde9f534fd824ae056aef18f32268433a211c9f
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/node:22.23.4@sha256:044008428f7e0ff50035ef7831adb076266b7ceb87182f3170a83b704aae500c
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/ppc64le
+  Annotations: 
+    org.opencontainers.image.revision:        80f02a542da739e6a662451d1db66456a0dea253
+    org.opencontainers.image.source:          https://github.com/nodejs/docker-node.git#80f02a542da739e6a662451d1db66456a0dea253:22/bookworm
+    org.opencontainers.image.url:             https://hub.docker.com/_/node
+    org.opencontainers.image.version:         22
+    com.docker.official-images.bashbrew.arch: ppc64le
+    org.opencontainers.image.base.digest:     sha256:fc3c4ecddb7ab9ea1b5904a8561953b29d904fb6175debf84264a93e15de626c
+    org.opencontainers.image.base.name:       buildpack-deps:bookworm
+    org.opencontainers.image.created:         2026-11-06T00:33:47Z
+               
+  Name:        docker.io/library/node:22.23.4@sha256:e5bfc5b418041d1899a0d87f5ee759cce586871d12d7c48cc584a4ac81165a22
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: ppc64le
+    vnd.docker.reference.digest:              sha256:044008428f7e0ff50035ef7831adb076266b7ceb87182f3170a83b704aae500c
+    vnd.docker.reference.type:                attestation-manifest
+================================================================
+checked: alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+checked-at: 2026-11-30 09:09:30Z
+Name:      docker.io/library/alpine:3.23
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+           
+Manifests: 
+  Name:        docker.io/library/alpine:3.23@sha256:644c1ad8fc45cc581ab1b5ea7ec1bebc9b037fd4801ad697ca124deb3f9c9332
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+  Annotations: 
+    org.opencontainers.image.base.name:       scratch
+    org.opencontainers.image.created:         2026-11-05T18:00:27Z
+    org.opencontainers.image.revision:        25ff554b9ad20357b815a70e212f43b5d366e8db
+    org.opencontainers.image.source:          https://github.com/alpinelinux/docker-alpine.git#25ff554b9ad20357b815a70e212f43b5d366e8db:x86_64
+    org.opencontainers.image.url:             https://hub.docker.com/_/alpine
+    org.opencontainers.image.version:         3.23.8
+    com.docker.official-images.bashbrew.arch: amd64
+               
+  Name:        docker.io/library/alpine:3.23@sha256:6c05ea273689c2e603fb46ecda3b498f7dc3ba1d06b0ff8d5845f68e4d1d5048
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest:              sha256:644c1ad8fc45cc581ab1b5ea7ec1bebc9b037fd4801ad697ca124deb3f9c9332
+    vnd.docker.reference.type:                attestation-manifest
+    com.docker.official-images.bashbrew.arch: amd64
+               
+  Name:        docker.io/library/alpine:3.23@sha256:fe51c49f7aa554ee1f8be0ec3853955d4f97792f1ace4767fc35e3a1a4238c43
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm/v6
+  Annotations: 
+    org.opencontainers.image.url:             https://hub.docker.com/_/alpine
+    org.opencontainers.image.version:         3.23.8
+    com.docker.official-images.bashbrew.arch: arm32v6
+    org.opencontainers.image.base.name:       scratch
+    org.opencontainers.image.created:         2026-11-05T18:00:45Z
+    org.opencontainers.image.revision:        25ff554b9ad20357b815a70e212f43b5d366e8db
+    org.opencontainers.image.source:          https://github.com/alpinelinux/docker-alpine.git#25ff554b9ad20357b815a70e212f43b5d366e8db:armhf
+               
+  Name:        docker.io/library/alpine:3.23@sha256:7b98fcf5441703fd635c6b1fb84d7669c77202898da5dd6b57a52272f314dac1
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v6
+    vnd.docker.reference.digest:              sha256:fe51c49f7aa554ee1f8be0ec3853955d4f97792f1ace4767fc35e3a1a4238c43
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/alpine:3.23@sha256:a69938a920926e3ddb659f68a1432d1bcda694b411e4352b1e7a16aff20f5f05
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm/v7
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v7
+    org.opencontainers.image.base.name:       scratch
+    org.opencontainers.image.created:         2026-11-05T18:01:04Z
+    org.opencontainers.image.revision:        25ff554b9ad20357b815a70e212f43b5d366e8db
+    org.opencontainers.image.source:          https://github.com/alpinelinux/docker-alpine.git#25ff554b9ad20357b815a70e212f43b5d366e8db:armv7
+    org.opencontainers.image.url:             https://hub.docker.com/_/alpine
+    org.opencontainers.image.version:         3.23.8
+               
+  Name:        docker.io/library/alpine:3.23@sha256:c2806eb015567383d852d0349e09d11e2388b9cdcfac766d50cb457a164c3b76
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm32v7
+    vnd.docker.reference.digest:              sha256:a69938a920926e3ddb659f68a1432d1bcda694b411e4352b1e7a16aff20f5f05
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/alpine:3.23@sha256:5dda816445facf5f7282dc7689a333278834c74265ba25db2e2eb90509e3a9dd
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64/v8
+  Annotations: 
+    org.opencontainers.image.base.name:       scratch
+    org.opencontainers.image.created:         2026-11-05T18:00:27Z
+    org.opencontainers.image.revision:        25ff554b9ad20357b815a70e212f43b5d366e8db
+    org.opencontainers.image.source:          https://github.com/alpinelinux/docker-alpine.git#25ff554b9ad20357b815a70e212f43b5d366e8db:aarch64
+    org.opencontainers.image.url:             https://hub.docker.com/_/alpine
+    org.opencontainers.image.version:         3.23.8
+    com.docker.official-images.bashbrew.arch: arm64v8
+               
+  Name:        docker.io/library/alpine:3.23@sha256:47252149c969645b571164f96c6f1d0ee18d135512f05ac063caf25d479dd009
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm64v8
+    vnd.docker.reference.digest:              sha256:5dda816445facf5f7282dc7689a333278834c74265ba25db2e2eb90509e3a9dd
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/alpine:3.23@sha256:e1811e759db73e07a7df4e7c667fe39a90166e5a4c66a3c22eb40bbb1031194a
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/386
+  Annotations: 
+    org.opencontainers.image.source:          https://github.com/alpinelinux/docker-alpine.git#25ff554b9ad20357b815a70e212f43b5d366e8db:x86
+    org.opencontainers.image.url:             https://hub.docker.com/_/alpine
+    org.opencontainers.image.version:         3.23.8
+    com.docker.official-images.bashbrew.arch: i386
+    org.opencontainers.image.base.name:       scratch
+    org.opencontainers.image.created:         2026-11-05T18:00:49Z
+    org.opencontainers.image.revision:        25ff554b9ad20357b815a70e212f43b5d366e8db
+               
+  Name:        docker.io/library/alpine:3.23@sha256:4242809ebadacee5d5c2d06eb26ff729c9aa941efa65a7b559b6b469855308ce
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.type:                attestation-manifest
+    com.docker.official-images.bashbrew.arch: i386
+    vnd.docker.reference.digest:              sha256:e1811e759db73e07a7df4e7c667fe39a90166e5a4c66a3c22eb40bbb1031194a
+               
+  Name:        docker.io/library/alpine:3.23@sha256:8f71f3177261ff69106afdb8689edcda0f6a8e0a4908b5fa9e9e594c87b95330
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/ppc64le
+  Annotations: 
+    org.opencontainers.image.source:          https://github.com/alpinelinux/docker-alpine.git#25ff554b9ad20357b815a70e212f43b5d366e8db:ppc64le
+    org.opencontainers.image.url:             https://hub.docker.com/_/alpine
+    org.opencontainers.image.version:         3.23.8
+    com.docker.official-images.bashbrew.arch: ppc64le
+    org.opencontainers.image.base.name:       scratch
+    org.opencontainers.image.created:         2026-11-05T20:43:14Z
+    org.opencontainers.image.revision:        25ff554b9ad20357b815a70e212f43b5d366e8db
+               
+  Name:        docker.io/library/alpine:3.23@sha256:11aa2ac517e50febc9964f43819e143dbbde49b3a9f196fe5e1b3426dbc57721
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: ppc64le
+    vnd.docker.reference.digest:              sha256:8f71f3177261ff69106afdb8689edcda0f6a8e0a4908b5fa9e9e594c87b95330
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/alpine:3.23@sha256:843a1432c85bfc86472f0acbabab595312dfb22a50de027328216cf41e0611c4
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/riscv64
+  Annotations: 
+    org.opencontainers.image.created:         2026-11-08T12:34:40Z
+    org.opencontainers.image.revision:        25ff554b9ad20357b815a70e212f43b5d366e8db
+    org.opencontainers.image.source:          https://github.com/alpinelinux/docker-alpine.git#25ff554b9ad20357b815a70e212f43b5d366e8db:riscv64
+    org.opencontainers.image.url:             https://hub.docker.com/_/alpine
+    org.opencontainers.image.version:         3.23.8
+    com.docker.official-images.bashbrew.arch: riscv64
+    org.opencontainers.image.base.name:       scratch
+               
+  Name:        docker.io/library/alpine:3.23@sha256:f59174c9b37a8c74610818350787ea34e5ae3721c3c24d26e3dacec01aac2c3a
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: riscv64
+    vnd.docker.reference.digest:              sha256:843a1432c85bfc86472f0acbabab595312dfb22a50de027328216cf41e0611c4
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/alpine:3.23@sha256:351387295e68f7f676a9ecfd067c4f9354f17b55901a3109f0fb715287fae75d
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/s390x
+  Annotations: 
+    org.opencontainers.image.source:          https://github.com/alpinelinux/docker-alpine.git#25ff554b9ad20357b815a70e212f43b5d366e8db:s390x
+    org.opencontainers.image.url:             https://hub.docker.com/_/alpine
+    org.opencontainers.image.version:         3.23.8
+    com.docker.official-images.bashbrew.arch: s390x
+    org.opencontainers.image.base.name:       scratch
+    org.opencontainers.image.created:         2026-11-05T17:59:25Z
+    org.opencontainers.image.revision:        25ff554b9ad20357b815a70e212f43b5d366e8db
+               
+  Name:        docker.io/library/alpine:3.23@sha256:0e5deb169734626d23dc714a773bcad5157be0f8fb12617b27f29a386699c4a3
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: s390x
+    vnd.docker.reference.digest:              sha256:351387295e68f7f676a9ecfd067c4f9354f17b55901a3109f0fb715287fae75d
+    vnd.docker.reference.type:                attestation-manifest
+================================================================
+checked: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
+checked-at: 2026-11-30 09:09:31Z
+Name:      docker.io/tailscale/tailscale:v1.104.7
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
+           
+Manifests: 
+  Name:      docker.io/tailscale/tailscale:v1.104.7@sha256:8934bed5f68e80c5f9c881f62c65909223ee660432946c10ad212d958fc2c2bb
+  MediaType: application/vnd.oci.image.manifest.v1+json
+  Platform:  linux/arm64
+             
+  Name:      docker.io/tailscale/tailscale:v1.104.7@sha256:85b111193de0ea4b02ad759209035d604938868aa0dfa1afe38f37d14b8955eb
+  MediaType: application/vnd.oci.image.manifest.v1+json
+  Platform:  linux/arm/v7
+             
+  Name:      docker.io/tailscale/tailscale:v1.104.7@sha256:51d3b98e6b4e7d4ca0888c8f38e710be2744b1f8a38b7e51bbdbfaa97bacc290
+  MediaType: application/vnd.oci.image.manifest.v1+json
+  Platform:  linux/386
+             
+  Name:      docker.io/tailscale/tailscale:v1.104.7@sha256:91b7c58cbce2f1273f1d76046892fcd45b8cdd5efe70a45c8ede53d041e89688
+  MediaType: application/vnd.oci.image.manifest.v1+json
+  Platform:  linux/amd64
+================================================================
+checked: eclipse-temurin:21.0.5_11-jdk@sha256:d59ca4960a17035592a5c928343ba56862ea6067929da4e776d7a0f4ec26aa44
+checked-at: 2026-11-30 09:09:32Z
+Name:      docker.io/library/eclipse-temurin:21.0.5_11-jdk
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:d59ca4960a17035592a5c928343ba56862ea6067929da4e776d7a0f4ec26aa44
+           
+Manifests: 
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:b968a7db69338de40e94f5f6e7d09fdc904dbb9e378b7867197336998472d941
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+  Annotations: 
+    org.opencontainers.image.revision:        a48d4a514dd752611cea7d0b6a3e9da4282550f8
+    org.opencontainers.image.source:          https://github.com/adoptium/containers.git#a48d4a514dd752611cea7d0b6a3e9da4282550f8:21/jdk/ubuntu/noble
+    org.opencontainers.image.url:             https://hub.docker.com/_/eclipse-temurin
+    org.opencontainers.image.version:         21.0.5_11-jdk-noble
+    com.docker.official-images.bashbrew.arch: amd64
+    org.opencontainers.image.base.digest:     sha256:6e75a10070b0fcb0bead763c5118a369bc7cc30dfc1b0749c491bbb21f15c3c7
+    org.opencontainers.image.base.name:       ubuntu:24.04
+    org.opencontainers.image.created:         2025-01-22T18:27:18Z
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:a7a41d5a8483e00ccaaa4c44c8483a04bd57daaa57b99a4160e6aab3e2b7b26f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: amd64
+    vnd.docker.reference.digest:              sha256:b968a7db69338de40e94f5f6e7d09fdc904dbb9e378b7867197336998472d941
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:f288df4f38603e2f1a374ea0170da8bdac0622bfde81014d18e4b5401023678a
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64/v8
+  Annotations: 
+    org.opencontainers.image.source:          https://github.com/adoptium/containers.git#a48d4a514dd752611cea7d0b6a3e9da4282550f8:21/jdk/ubuntu/noble
+    org.opencontainers.image.url:             https://hub.docker.com/_/eclipse-temurin
+    org.opencontainers.image.version:         21.0.5_11-jdk-noble
+    com.docker.official-images.bashbrew.arch: arm64v8
+    org.opencontainers.image.base.digest:     sha256:cdc507f6026a62440bc601815bba185960e93f8b971112722cebe3cae1e125a0
+    org.opencontainers.image.base.name:       ubuntu:24.04
+    org.opencontainers.image.created:         2025-01-22T21:09:44Z
+    org.opencontainers.image.revision:        a48d4a514dd752611cea7d0b6a3e9da4282550f8
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:bae85013e6308a5fd6213181a05ff01d0c983e68a9feb7f38e605f06173d8306
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: arm64v8
+    vnd.docker.reference.digest:              sha256:f288df4f38603e2f1a374ea0170da8bdac0622bfde81014d18e4b5401023678a
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:d3bf77f0c69c858a6bc98280e55a34ee1cc566d1944588dc45f2385daee4a0d3
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/ppc64le
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: ppc64le
+    org.opencontainers.image.base.digest:     sha256:4f400a088bda9dad059494772ef0c6c1e4a6b31ac3802365f2e62773c2d49801
+    org.opencontainers.image.base.name:       ubuntu:24.04
+    org.opencontainers.image.created:         2025-01-22T18:51:42Z
+    org.opencontainers.image.revision:        a48d4a514dd752611cea7d0b6a3e9da4282550f8
+    org.opencontainers.image.source:          https://github.com/adoptium/containers.git#a48d4a514dd752611cea7d0b6a3e9da4282550f8:21/jdk/ubuntu/noble
+    org.opencontainers.image.url:             https://hub.docker.com/_/eclipse-temurin
+    org.opencontainers.image.version:         21.0.5_11-jdk-noble
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:59d3736e7e4ee30de73539dd5345648d5b026c24d8ac327176f7a13079d8637c
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest:              sha256:d3bf77f0c69c858a6bc98280e55a34ee1cc566d1944588dc45f2385daee4a0d3
+    vnd.docker.reference.type:                attestation-manifest
+    com.docker.official-images.bashbrew.arch: ppc64le
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:02fcea15609c1916ad6b383187834826e174b9b775be579226e265588f699702
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/riscv64
+  Annotations: 
+    org.opencontainers.image.url:             https://hub.docker.com/_/eclipse-temurin
+    org.opencontainers.image.version:         21.0.5_11-jdk-noble
+    com.docker.official-images.bashbrew.arch: riscv64
+    org.opencontainers.image.base.digest:     sha256:87bd6635283a024141e603e4b767679df50cd5599e142c103404f6f8c709f860
+    org.opencontainers.image.base.name:       ubuntu:24.04
+    org.opencontainers.image.created:         2025-01-22T18:37:08Z
+    org.opencontainers.image.revision:        a48d4a514dd752611cea7d0b6a3e9da4282550f8
+    org.opencontainers.image.source:          https://github.com/adoptium/containers.git#a48d4a514dd752611cea7d0b6a3e9da4282550f8:21/jdk/ubuntu/noble
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:9f1e2632630f62ffc21859542639c39354aa6fc820d95956c30a746a02aff596
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: riscv64
+    vnd.docker.reference.digest:              sha256:02fcea15609c1916ad6b383187834826e174b9b775be579226e265588f699702
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:5f10480414dda3a4537c9115f8feb78faf320917e4a725ad9788757d209628f1
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/s390x
+  Annotations: 
+    org.opencontainers.image.base.digest:     sha256:9085340ddeb3e851ef23e1d4ea4e8d8ee3e4a9402911f719ff6beecdde18dfeb
+    org.opencontainers.image.base.name:       ubuntu:24.04
+    org.opencontainers.image.created:         2025-01-22T22:03:51Z
+    org.opencontainers.image.revision:        a48d4a514dd752611cea7d0b6a3e9da4282550f8
+    org.opencontainers.image.source:          https://github.com/adoptium/containers.git#a48d4a514dd752611cea7d0b6a3e9da4282550f8:21/jdk/ubuntu/noble
+    org.opencontainers.image.url:             https://hub.docker.com/_/eclipse-temurin
+    org.opencontainers.image.version:         21.0.5_11-jdk-noble
+    com.docker.official-images.bashbrew.arch: s390x
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:c63e7b29eafb3aa4702ff356a9bafc82f84078cbafd07b0705a95a2a46dde6e1
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: s390x
+    vnd.docker.reference.digest:              sha256:5f10480414dda3a4537c9115f8feb78faf320917e4a725ad9788757d209628f1
+    vnd.docker.reference.type:                attestation-manifest
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:7d73f8018cae1ad78e7d306866d5ab0cc8b901722b764016d1540b0191b90c3f
+  MediaType:   application/vnd.docker.distribution.manifest.v2+json
+  Platform:    windows/amd64
+  OSVersion:   10.0.26100.2894
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: windows-amd64
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:1a1c83881be5949a0569914395e0eeb4d96eb0964d85e3c09f27470260506406
+  MediaType:   application/vnd.docker.distribution.manifest.v2+json
+  Platform:    windows/amd64
+  OSVersion:   10.0.20348.3091
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: windows-amd64
+               
+  Name:        docker.io/library/eclipse-temurin:21.0.5_11-jdk@sha256:c1cdcdc78f20222ecad1ec53319f238f482b25a47f9b3ba5f242050e59867631
+  MediaType:   application/vnd.docker.distribution.manifest.v2+json
+  Platform:    windows/amd64
+  OSVersion:   10.0.17763.6775
+  Annotations: 
+    com.docker.official-images.bashbrew.arch: windows-amd64

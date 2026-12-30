@@ -1,0 +1,21 @@
+Trimmed evidence for the API levels quoted in PROTOCOL.md section 3.1.
+Fetched 2026-11-30 with curl from developer.android.com (read-only). The full pages are
+multi-megabyte JavaScript bundles and are deliberately not committed; only the API-level
+statements and the surrounding markup are kept here.
+
+== https://developer.android.com/reference/android/crypto/hpke/package-summary
+  context: <meta itemprop="path" content="API level 35" />
+  context: Added in <a href="/guide/topics/manifest/uses-sdk-element#ApiLevels">API level 35</a>
+  token count Hpke: 6
+  token count Sender: 13
+  token count Recipient: 13
+  token count Message: 14
+
+== https://developer.android.com/reference/android/crypto/hpke/Hpke
+  context: <meta itemprop="path" content="API level 37" />
+  context: Added in <a href="/guide/topics/manifest/uses-sdk-element#ApiLevels">API level 37</a>
+  token count Hpke: 58
+  token count Sender: 4
+  token count Recipient: 4
+  token count Message: 25
+

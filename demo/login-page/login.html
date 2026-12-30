@@ -1,0 +1,11 @@
+
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Login</title></head>
+<body>
+<form id="login">
+  <label>Username: <input type="text" name="username" autocomplete="username"></label><br>
+  <label>Password: <input type="password" name="password" autocomplete="current-password"></label><br>
+  <button type="submit">Sign in</button>
+</form>
+<script>document.getElementById('login').addEventListener('submit', e => { e.preventDefault(); document.body.dataset.submitted = 'yes'; })</script>
+</body></html>
