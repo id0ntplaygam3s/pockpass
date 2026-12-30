@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing -->
+    <dimen name="spacing_xs">4dp</dimen>
+    <dimen name="spacing_sm">8dp</dimen>
+    <dimen name="spacing_md">16dp</dimen>
+    <dimen name="spacing_lg">24dp</dimen>
+    <dimen name="spacing_xl">32dp</dimen>
+    <!-- Corner bracket size -->
+    <dimen name="corner_bracket_size">20dp</dimen>
+    <!-- Corner bracket thickness -->
+    <dimen name="corner_bracket_thickness">3dp</dimen>
+    <!-- Border radius -->
+    <dimen name="radius_sm">8dp</dimen>
+    <dimen name="radius_md">12dp</dimen>
+    <dimen name="radius_lg">16dp</dimen>
+    <!-- Run 14: the scanner viewport. Square on both sides, and the same number for the panel, the aiming
+         frame and the Scan control under it, so the scanner reads as one object rather than three things
+         that happen to line up. 200dp is about half a Pixel-class window: big enough to aim a code at,
+         small enough that the rows a person taps are on screen with it. -->
+    <dimen name="scan_preview_size">200dp</dimen>
+    <!-- Typography -->
+    <dimen name="text_size_xs">10sp</dimen>
+    <dimen name="text_size_sm">11sp</dimen>
+    <dimen name="text_size_md">14sp</dimen>
+    <dimen name="text_size_lg">28sp</dimen>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pockpass</string>
+    <!-- Run 14: the camera is off until the person asks for it, so no status string on this screen may say
+         the camera is opening. `status_initial` used to read "Opening camera…", which described a launch
+         that no longer happens on any build. -->
+    <string name="status_initial">Camera off — tap Scan to read a Pockpass QR</string>
+    <string name="status_waiting">Tap Scan, then point the camera at a Pockpass QR code</string>
+    <string name="status_scanning">QR detected — decoding…</string>
+    <string name="status_pairing">Sealing credential…</string>
+    <string name="status_success">Pairing succeeded ✓</string>
+    <string name="status_failed">Pairing failed — see logcat</string>
+    <string name="status_no_ack">No response — try again</string>
+    <string name="status_no_camera">No camera available</string>
+    <string name="status_permission_denied">Camera permission denied</string>
+    <string name="status_no_qr">No Pockpass QR in frame</string>
+    <string name="status_ack_fail">Verification failed — see logcat</string>
+    <string name="status_cleartext">Cleartext mode</string>
+    <string name="status_secure">TLS secured</string>
+    <string name="status_camera_error">Camera error — see logcat</string>
+    <string name="status_open_settings">Open Settings</string>
+    <string name="status_qr_paste_hint">Paste QR text here</string>
+    <string name="status_qr_paste_button">Paste &amp; scan QR</string>
+    <!-- Run 14 (product polish): the scanner panel and its control. These are the only place either label is
+         written — the layout shows `scan_toggle_off` and `MainActivity` is the only writer of the label after
+         that, from the same two resources — so the control cannot read one thing while the code means
+         another. -->
+    <string name="scan_hint_off">Camera is off.\nTap Scan to read a Pockpass QR.</string>
+    <string name="scan_toggle_off">Scan</string>
+    <string name="scan_toggle_on">Stop scanning</string>
+</resources>

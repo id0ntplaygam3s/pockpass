@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2026-12-24 review: dropped the deprecated package= and android:versionCode/versionName
+     attributes. Identity and version come from the module's build.gradle alone (namespace
+     'com.pockpass.android'; versionCode/versionName there, bumped together with
+     extension/manifest.json). Two sources of truth for version drift silently - and the
+     review found them already out of step with the extension's version. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <uses-feature android:name="android.hardware.camera" android:required="true" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- M2b-5: BiometricManager.canAuthenticate is refused with SecurityException unless the app declares
+         USE_BIOMETRIC. Declaring it is what makes the biometric gate ask instead of crash. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Run 16 (owner field feedback): the launcher icon. Before this the manifest carried no
+         android:icon at all and the launcher drew its default robot; the icon is the adaptive form in
+         res/mipmap/, the same cyan P-in-a-phone drawing the extension's manifest icons are rasterized
+         from (extension/icons/pockpass-icon.svg). -->
+    <!-- Run 23 (owner field feedback): the application carried no android:label, so the launcher, the
+         recents screen and settings showed the activity's class name (pockpass.a1.MainActivity) instead
+         of a name; app_name ("Pockpass") has existed in res/values/strings.xml since the import but
+         nothing referenced it. -->
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:networkSecurityConfig="@xml/network_security_config" android:usesCleartextTraffic="false">
+        <activity android:name="com.pockpass.android.MainActivity" android:exported="true" android:theme="@style/PockpassTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

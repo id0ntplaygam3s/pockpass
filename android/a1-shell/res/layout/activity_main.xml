@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stage 2 of the redesign (`docs/OWNER_DECISIONS.md` D-DESIGN).
+
+  Until now this file described a screen the APK did not run: `MainActivity` never called
+  `setContentView(R.layout…)`; it built a `LinearLayout` out of `TextView`/`EditText`/`Button`
+  instances in `onCreate`. What is in here is now the screen the app inflates, and the view ids are
+  the contract between this file and `onCreate`.
+
+  Two things deliberately stayed in code, and each has a reason:
+    * the two credential fields. They are built from `CredentialScreen.FieldSpec` (run 1.13), which
+      is the single description of those fields and what `CredentialScreenTest` asserts on. Declaring
+      `android:autofillHints`/`android:inputType` here as well would put a second, unsynchronised
+      description of the same pair back into the tree - which is the exact drift run 1.13 removed.
+      They are added into `@id/credential_fields` at runtime.
+    * the debug QR-paste box. It is created only when `isDebugBuild()` is true (M2b-7), so a release
+      build does not construct it; `@id/debug_qr_slot` is an empty, gone container waiting for it.
+
+  The split of the screen: the scanner is a square panel of its own size (`@dimen/scan_preview_size`), and
+  everything a person reads or taps goes into a `ScrollView` (weight 1) that takes the remaining height, so
+  no row can be pushed off the bottom of the window. Run 14 changed this from a 3:1 weighted split: a
+  preview stretched across the whole width was neither a shape a person aims along nor a fair share of a
+  phone window, and the controls panel was the part that paid for it in scrolling.
+
+  Padding is margins here, not `setPadding`: the Material button styles this theme assigns to every
+  `<Button>` (`viewInflaterClass` is `MaterialComponentsViewInflater`, so a `<Button>` inflates as a
+  `MaterialButton`) ignore `android:padding` and use their own insets.
+
+  Stage 3 adds the two things stage 2 could not decide on its own:
+    * type. The rows no longer carry hand-picked `textSize`s; they use the theme's own type scale
+      (`?attr/textAppearanceTitleSmall` for a section label, `?attr/textAppearanceBodyMedium` for text a
+      person reads). A scale the theme owns is what makes the sizes relate to each other, and it is the
+      same scale the Material widgets already use for their own labels.
+    * the pairing countdown as a bar (`@id/pairing_progress`). The window a pairing gets was already
+      written into the status line once a second; a bar under that line is the same number as a thing you
+      can see out of the corner of your eye while aiming the phone. It is display only: the deadline is
+      still `PairingSequence`'s, asked again at the moment of use.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!--
+      0. Run 15: first-run setup. Shown exactly when this phone has never saved a relay address
+      (`RelaySettings.rawStored` is null at launch) and hidden the moment one exists: the one screen a
+      new person sees, in place of the scanner, until the address exists. While it is up every other
+      section of this screen is gone, so the first act is one field and one button - not a panel of
+      controls for a tool not yet pointed at anything. The address it saves is the §6.2(d) one: the same
+      key, the same validation, the same store the Settings section below uses.
+    -->
+    <LinearLayout
+        android:id="@+id/setup_panel"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="32dp"
+        android:paddingBottom="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/setup_heading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Pockpass"
+            android:textAppearance="?attr/textAppearanceHeadlineSmall"
+            android:textColor="@color/pockpass_text_primary" />
+
+        <TextView
+            android:id="@+id/setup_intro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Pockpass sends one saved password from this phone to your browser, one QR at a time. The credential lives in memory only while a pairing is open, and is cleared the moment it is sent."
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/pockpass_text_secondary" />
+
+        <TextView
+            android:id="@+id/setup_steps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:lineSpacingExtra="4dp"
+            android:text="1 · Enter the relay address below — the one your browser extension connects to.\n2 · Tap Get started.\n3 · Start a pairing in your browser; it shows a QR, and this phone scans it."
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/pockpass_text_primary" />
+
+        <EditText
+            android:id="@+id/setup_relay_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:hint="relay address: wss://host:port"
+            android:importantForAutofill="no"
+            android:inputType="textUri"
+            android:maxLines="1"
+            android:textColor="@color/pockpass_text_primary" />
+
+        <TextView
+            android:id="@+id/setup_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="@color/pockpass_error"
+            android:visibility="gone" />
+
+        <!-- Run 15 §4: the Test connection action sits between the address and the commit button,
+             so a person can check the address before the phone keeps it. It is a text button:
+             "Get started" stays the one filled, primary action on this screen. -->
+        <Button
+            android:id="@+id/setup_test_button"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Test connection" />
+
+        <TextView
+            android:id="@+id/setup_test_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="@color/pockpass_text_secondary"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/setup_save_button"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Get started" />
+    </LinearLayout>
+
+    <!-- 1. Status line: always first, shows errors and diagnostics. It stays outside the scrolled panel
+         on purpose: it is the line that names what went wrong. -->
+    <TextView
+        android:id="@+id/status_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@color/pockpass_text_primary" />
+
+    <!-- 1b. Stage 3: the pairing window, drawn. Display only — `PairingSequence` owns the deadline and is
+         asked about it again at the moment of use; this is the same seconds as a thing you can see while
+         aiming the phone. It sits beside the status line rather than inside the scrolled panel so it is on
+         screen whatever the person has scrolled to, and it is `gone` whenever no countdown is running. -->
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/pairing_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:visibility="gone" />
+
+    <!--
+      2. The scanner. Run 14 (product polish): a square the person aims, not a band stretched across the
+         window. A TextureView, not a SurfaceView, for the reason measured in `MainActivity`: PockpassTheme
+         paints an opaque `windowBackground`, and a SurfaceView at its default Z-order composites behind it,
+         so a live feed can be invisible. The container is `@dimen/scan_preview_size` on both sides — a
+         square is what a scanner looks like, and giving the aiming area its own size hands the leftover
+         height back to the panel below, which is where the reading and the tapping happen. `MainActivity`
+         fits the camera's own output buffer to this square (centre-crop, never squash).
+    -->
+    <FrameLayout
+        android:id="@+id/camera_preview"
+        android:layout_width="@dimen/scan_preview_size"
+        android:layout_height="@dimen/scan_preview_size"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:background="@color/pockpass_surface">
+
+        <!-- `invisible`, not `gone`, and this is load-bearing rather than taste: an invisible view keeps its
+             SurfaceTexture, a gone view has none, and camera2 opens against that texture. `MainActivity`
+             makes it visible only when the person has asked for the camera, so the app can open with a panel
+             and no feed. -->
+        <TextureView
+            android:id="@+id/preview_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="invisible" />
+
+        <!-- The aiming brackets. Drawn only while the camera is live, by the same function that flips the
+             control's label, so the panel cannot show brackets over a shuttered camera. -->
+        <ImageView
+            android:id="@+id/scanner_frame"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/scanner_frame"
+            android:visibility="gone" />
+
+        <!-- The default state, in words: what this panel is while nothing is running. It is the line that
+             makes "the camera is off" something a person can read instead of infer from a black square. -->
+        <TextView
+            android:id="@+id/camera_hint"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="@string/scan_hint_off"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/pockpass_text_secondary" />
+    </FrameLayout>
+
+    <!-- 2b. The one control that turns the camera on, and the reason the launch does not ask for the
+         permission first: the ask and the open are the same press.
+
+         Run 15 §2 gives it the eye glyph the Run 14 report deferred to the owner: `app:icon` beside the
+         label, never instead of it. The eye makes the control readable as the camera control at a glance;
+         the label ("Scan" / "Stop scanning") still states the state, which is the unmistakability Run 14
+         wish 2 protects. `updateScanControl` remains the only writer of the label; the eye is static
+         because the camera it names is the same camera in both states - only the label's verb changes. -->
+    <Button
+        android:id="@+id/camera_toggle"
+        android:layout_width="@dimen/scan_preview_size"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:text="@string/scan_toggle_off"
+        app:icon="@drawable/ic_eye"
+        app:iconGravity="textStart"
+        app:iconTint="@color/pockpass_bg"
+        app:iconSize="20dp" />
+
+    <!-- 3. Everything a person reads or taps. -->
+    <ScrollView
+        android:id="@+id/controls_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbarStyle="outsideOverlay">
+
+        <LinearLayout
+            android:id="@+id/controls_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="12dp">
+
+            <!-- 3a. Relay settings (§6.2(d): the phone dials only what is configured here).
+                 Run 15: this is the app's only setting, and it now lives behind one tap instead of being
+                 a permanent row on the main panel. A value that changes about once in its life does not
+                 earn a permanent row; the section is `gone` until Settings is tapped, and the save button
+                 inside it is the same path it always was. -->
+            <Button
+                android:id="@+id/settings_button"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:text="Settings" />
+
+            <LinearLayout
+                android:id="@+id/relay_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/relay_heading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Relay address"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="@color/pockpass_text_secondary" />
+
+                <EditText
+                    android:id="@+id/relay_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="relay address: wss://host:port"
+                    android:importantForAutofill="no"
+                    android:inputType="textUri"
+                    android:maxLines="1"
+                    android:textColor="@color/pockpass_text_primary" />
+
+                <TextView
+                    android:id="@+id/relay_error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/pockpass_error"
+                    android:visibility="gone" />
+
+                <!-- Run 15 §4: the same Test connection action as the setup panel, deliberately
+                     before the save button - the brief asks that a new address can be tested
+                     before it is committed. Same handler, same grammar, same one GET to /health. -->
+                <Button
+                    android:id="@+id/relay_test_button"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Test connection" />
+
+                <TextView
+                    android:id="@+id/relay_test_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/pockpass_text_secondary"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/save_relay_button"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Save relay address" />
+
+                <!-- Run 19: the biometric choice, in the same settings section as the relay address,
+                     because both are settings of this phone: §6.2(d) keeps the relay address out of
+                     the QR, and this keeps the second gate out of everything else - no QR, relay, or
+                     extension can turn it. Checked is the M2b-5 rule; unchecked is the owner's
+                     run-19 choice, and the note states what it gives up. -->
+                <TextView
+                    android:id="@+id/biometric_heading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Biometric approval"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="@color/pockpass_text_secondary" />
+
+                <CheckBox
+                    android:id="@+id/biometric_checkbox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:importantForAutofill="no"
+                    android:text="Require a fingerprint or face check before sending a credential"
+                    android:textColor="@color/pockpass_text_primary" />
+
+                <TextView
+                    android:id="@+id/biometric_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="On: every pairing ends with a Class 3 biometric check - or, when the sensor cannot be used, the phone's lock-screen credential - before the credential leaves the phone. Off: the on-screen approval alone sends it - anyone holding this unlocked phone can complete a pairing with one tap."
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/pockpass_text_secondary" />
+            </LinearLayout>
+
+            <!-- 3b. Debug-only QR paste (M2b-7): filled in by code, gone in a release build. -->
+            <LinearLayout
+                android:id="@+id/debug_qr_slot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <!-- 3c. The approval prompt (M2b-4): hidden until a pairing asks. The prompt itself is
+                 `ApprovalGate.promptText`, whose first line is the question ("Approve pairing with
+                 <origin>?"), so the label above it names the section rather than repeating the question. -->
+            <TextView
+                android:id="@+id/approval_heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Pairing decision"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="@color/pockpass_text_secondary"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/approval_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/pockpass_text_primary"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/approve_button"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Approve pairing"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/deny_button"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Deny pairing"
+                android:visibility="gone" />
+
+            <!--
+              3d. The credential pair. The fields themselves are added by `newCredentialField` from
+              `CredentialScreen`; this container is where they go, and the buttons below it are the two
+              acts on them (M2b-8: "there was no way to send that credential" was the complaint).
+            -->
+            <TextView
+                android:id="@+id/credential_heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Credential to send"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="@color/pockpass_text_secondary" />
+
+            <LinearLayout
+                android:id="@+id/credential_fields"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/send_credential_button"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Send credential"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/clear_credential_button"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Clear credential"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

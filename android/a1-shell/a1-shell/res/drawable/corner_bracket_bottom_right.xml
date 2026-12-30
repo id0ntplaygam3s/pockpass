@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Run 15: bottom-end corner of the aiming frame; two bars anchored to the bottom-end corner. See
+     corner_bracket_top_left.xml for what this drawable is and what it replaced. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Horizontal arm: along the bottom edge, 3 dp thick. -->
+    <item
+        android:width="24dp"
+        android:height="3dp"
+        android:gravity="bottom|end">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/pockpass_scanner_frame" />
+            <corners android:radius="1.5dp" />
+        </shape>
+    </item>
+    <!-- Vertical arm: up the right edge, 3 dp wide. -->
+    <item
+        android:width="3dp"
+        android:height="24dp"
+        android:gravity="bottom|end">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/pockpass_scanner_frame" />
+            <corners android:radius="1.5dp" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,120 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// Release signing (D-STORE-1, docs/OWNER_DECISIONS.md): credentials come from four environment
+// variables, or from an uncommitted keystore.properties at the Gradle root (android/a1-shell/).
+// Partial credentials fail the build here, with the missing names listed: a release is never
+// signed with half a configuration. No credentials at all leaves the release build unsigned,
+// exactly as it was before signing existed - CI and the local gate harnesses run that path and
+// check the unsigned artifact (scripts/check-release-build.sh reads either output name).
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def signingKeys = [
+    storeFile:     [env: 'POCKPASS_KEYSTORE_PATH',     prop: 'storeFile'],
+    storePassword: [env: 'POCKPASS_KEYSTORE_PASSWORD', prop: 'storePassword'],
+    keyAlias:      [env: 'POCKPASS_KEY_ALIAS',         prop: 'keyAlias'],
+    keyPassword:   [env: 'POCKPASS_KEY_PASSWORD',      prop: 'keyPassword'],
+]
+def signingValues = [:]
+signingKeys.each { name, refs ->
+    def value = System.getenv(refs.env) ?: keystoreProps.getProperty(refs.prop)
+    if (value != null && !value.toString().trim().isEmpty()) {
+        signingValues[name] = value.toString()
+    }
+}
+def signingMissing = signingKeys.keySet().findAll { !signingValues.containsKey(it) }
+if (!signingMissing.isEmpty() && signingMissing.size() < signingKeys.size()) {
+    throw new GradleException(
+        "Release signing is partially configured - missing: ${signingMissing.join(', ')}. " +
+        'Set all four of POCKPASS_KEYSTORE_PATH, POCKPASS_KEYSTORE_PASSWORD, POCKPASS_KEY_ALIAS, ' +
+        'POCKPASS_KEY_PASSWORD (or none of them), or the four keys storeFile, storePassword, ' +
+        'keyAlias, keyPassword in android/a1-shell/keystore.properties. A release build is ' +
+        'either fully signed or clearly unsigned; half a configuration fails here instead.')
+}
+def releaseSigningConfigured = signingMissing.isEmpty()
+
+android {
+    namespace 'com.pockpass.android'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.pockpass.android"
+        minSdk 26
+        // API 36 is the Play floor since 2026-08-31 (new apps and updates); the toolchain that
+        // compiles it is AGP 8.9.1 + Gradle 8.11.1 (docs/OWNER_DECISIONS.md D-STORE-1).
+        targetSdk 36
+        // versionName mirrors extension/manifest.json "version" so the two halves of the app carry one
+        // cross-referenceable number (run23): bump both together.
+        versionCode 3
+        versionName "0.2.3"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Created only when all four credentials are present; the partial case threw above, and the
+    // unsigned case never reaches here. The reference in buildTypes.release is guarded the same way.
+    if (releaseSigningConfigured) {
+        signingConfigs {
+            release {
+                storeFile file(signingValues.storeFile)
+                storePassword signingValues.storePassword
+                keyAlias signingValues.keyAlias
+                keyPassword signingValues.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            // Allow cleartext for local relay (10.0.2.2 on emulator)
+            // Network security config restricts to specific hosts.
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src', '../../crypto-core/src/pockpass']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+        test {
+            // JVM unit tests sit outside main's srcDirs, and `src` is not one of them: 'src' would pull
+            // anything under src/test into the APK. `tests/jvm` is the directory testDebugUnitTest reads,
+            // which is what turns the NO-SOURCE line M2a-10 recorded into a measured test run.
+            java.srcDirs = ['tests/jvm']
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
+    implementation 'com.google.zxing:core:3.5.3'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+}

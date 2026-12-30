@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Run 15: one corner of the aiming frame. Two bars - a horizontal arm along the top edge and a vertical
+  arm down the left edge - anchored to the top-start corner of whatever view draws this. The bars are
+  fixed-size items with a gravity, not insets into a filled rectangle, so the bracket is the same shape
+  at any view size and paints nothing between the arms. (This file used to be an unreferenced leftover
+  whose insets described solid blocks rather than arms; nothing drew it, so nothing depended on it.)
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Horizontal arm: along the top edge, 3 dp thick. -->
+    <item
+        android:width="24dp"
+        android:height="3dp"
+        android:gravity="top|start">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/pockpass_scanner_frame" />
+            <corners android:radius="1.5dp" />
+        </shape>
+    </item>
+    <!-- Vertical arm: down the left edge, 3 dp wide. -->
+    <item
+        android:width="3dp"
+        android:height="24dp"
+        android:gravity="top|start">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/pockpass_scanner_frame" />
+            <corners android:radius="1.5dp" />
+        </shape>
+    </item>
+</layer-list>

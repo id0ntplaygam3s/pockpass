@@ -1,0 +1,15 @@
+# Gradle cache
+.gradle/
+
+# Build outputs
+build/
+
+# Local properties (machine-specific)
+local.properties
+
+# D-SECBIN option 3: the wrapper jar is a build-time artifact, fetched and digest-verified by
+# scripts/fetch-gradle-wrapper.sh. It is deliberately not committed, because a tracked binary blob
+# cannot be read by docs/receipts/check-committed-secrets.py and the gate refuses coverage of a
+# tree it could not read. gradle-wrapper.properties (with distributionSha256Sum) and the gradlew
+# scripts ARE committed.
+gradle/wrapper/gradle-wrapper.jar

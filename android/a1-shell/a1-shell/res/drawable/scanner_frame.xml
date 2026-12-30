@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Run 15: the aiming frame, drawn as four corner brackets and nothing else.
+
+  This file used to be a single opaque rounded rectangle in `@color/pockpass_surface_variant`, made
+  VISIBLE by `updateScanControl()` while a scan was running. That is what hid the camera: the feed was
+  alive underneath the whole time (the camera2 rows say so), and the frame painted a solid square over
+  99% of it, leaving slivers of the preview at the rounded corners. Emulator reading, API 34, 2026-12-06:
+  273 936 of 275 625 px in the preview region were the flat fill colour.
+
+  Now the frame is an overlay with no fill: four L-shaped brackets at the corners mark where to aim, and
+  every pixel between them is the live feed. `updateScanControl()` stays the single writer of this view's
+  visibility, so the brackets appear and disappear with the scan request exactly as before - only what
+  they are changed. The four brackets live in `corner_bracket_*.xml`; each is a layer-list of two bars
+  anchored to its corner, so the overlay reads the same at any preview size.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/corner_bracket_top_left" />
+    <item android:drawable="@drawable/corner_bracket_top_right" />
+    <item android:drawable="@drawable/corner_bracket_bottom_left" />
+    <item android:drawable="@drawable/corner_bracket_bottom_right" />
+</layer-list>

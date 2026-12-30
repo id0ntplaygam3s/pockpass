@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pockpass dark theme palette -->
+    <color name="pockpass_bg">#0a0e17</color>
+    <color name="pockpass_surface">#111827</color>
+    <color name="pockpass_surface_variant">#1e293b</color>
+    <color name="pockpass_primary">#22d3ee</color>
+    <color name="pockpass_primary_dim">#0e7490</color>
+    <color name="pockpass_success">#34d399</color>
+    <color name="pockpass_error">#f87171</color>
+    <color name="pockpass_warning">#fbbf24</color>
+    <color name="pockpass_text_primary">#f1f5f9</color>
+    <color name="pockpass_text_secondary">#94a3b8</color>
+    <color name="pockpass_text_muted">#475569</color>
+    <color name="pockpass_border">#1e293b</color>
+    <color name="pockpass_scanner_frame">#22d3ee</color>
+    <color name="pockpass_scanner_frame_alpha">#4422d3ee</color>
+    <!-- Run 16 (owner field feedback): the adaptive launcher icon's background field. Its own name
+         because launcher tooling looks the resource up by it; its value is pockpass_bg, the same dark
+         the whole product uses, and the foreground drawable beside it carries the same cyan P-in-a-
+         phone drawing as extension/icons/pockpass-icon.svg. -->
+    <color name="ic_launcher_background">#0a0e17</color>
+</resources>

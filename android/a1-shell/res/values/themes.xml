@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Stage 1 of the redesign (`docs/OWNER_DECISIONS.md` D-DESIGN): the parent is now the Material3 dark
+      theme from `com.google.android.material:material:1.12.0` - an artifact `a1-shell/build.gradle` has
+      declared since run 6 and no line of code ever used.
+
+      The parent this file used to carry was `android:Theme.Material.NoActionBar`: the platform's
+      pre-Material-3 theme. The comment above it said "Material Design 3 Dark theme (API 26+)", which is
+      what made the plain look look accidental. It was not a capability limit and it was not the
+      toolchain's ceiling - it was the name on one line.
+
+      A Material3 theme descends from AppCompat (`Theme.Material3.Dark` -> `Base.V14.Theme.Material3.Dark`
+      -> `Theme.MaterialComponents` -> `Platform.MaterialComponents` -> `Theme.AppCompat`), measured out
+      of `res/values/values.xml` in the two library AARs this build already resolves. That inheritance is
+      why `MainActivity` had to stop extending `android.app.Activity` in the same commit: an AppCompat
+      activity refuses to run under a non-AppCompat theme, and a framework-theme activity would crash on
+      `onCreate`. It is also why the `android:*` items below still do something: `Theme.AppCompat` itself
+      parents the platform theme, so framework attributes keep resolving for the framework
+      `TextView`/`EditText`/`Button` views this shell builds in code.
+
+      `android:windowFullscreen` is kept, and stage 3 is why that is now a decided thing rather than an
+      inherited one: the flag is right for a screen whose top half is a camera you aim by hand, and the cost
+      it carried — a window that draws its first row under a display cutout and its last row under the
+      navigation bar — is paid for in `MainActivity.applyWindowInsets`, which pads the root view with the
+      system bars and the cutout. The flag stays; the rows move in by exactly what the system reports.
+    -->
+    <style name="PockpassTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Background -->
+        <item name="android:colorBackground">@color/pockpass_bg</item>
+        <item name="android:windowBackground">@color/pockpass_bg</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <!-- Status bar -->
+        <item name="android:statusBarColor">@color/pockpass_bg</item>
+        <item name="android:navigationBarColor">@color/pockpass_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- Typography -->
+        <item name="android:textColorPrimary">@color/pockpass_text_primary</item>
+        <item name="android:textColorSecondary">@color/pockpass_text_secondary</item>
+        <!--
+          The Material3 half of the palette, mapped onto the colors this app already defines
+          (`res/values/colors.xml`) rather than onto the library's defaults: a Material widget inherits
+          the pockpass palette instead of Material's default purple. Stage 1 draws no new widget - these
+          exist so stage 2 can inflate one without changing this file again.
+        -->
+        <item name="colorPrimary">@color/pockpass_primary</item>
+        <item name="colorOnPrimary">@color/pockpass_bg</item>
+        <item name="colorPrimaryContainer">@color/pockpass_primary_dim</item>
+        <item name="colorOnPrimaryContainer">@color/pockpass_text_primary</item>
+        <item name="colorSurface">@color/pockpass_surface</item>
+        <item name="colorOnSurface">@color/pockpass_text_primary</item>
+        <item name="colorSurfaceVariant">@color/pockpass_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/pockpass_text_secondary</item>
+        <item name="colorError">@color/pockpass_error</item>
+        <item name="colorOnError">@color/pockpass_bg</item>
+        <!--
+          Stage 3: the two palette items the widgets stage 2 and stage 3 actually draw with.
+          `colorOutline` is the stroke of `Widget.Material3.Button.OutlinedButton` (Deny pairing, Clear
+          credential); `Base.V14.Theme.Material3.Dark` assigns it `@color/m3_sys_color_dark_outline`, which
+          is Material's outline, not this app's, so it is mapped onto `pockpass_border` like the ten above.
+          `colorControlActivated` is what tints a framework `EditText`'s caret and underline — the relay
+          field and the two credential fields — and mapping it to `pockpass_primary` is what stops a cyan
+          app from carrying an accent of somebody else's palette.
+        -->
+        <item name="colorOutline">@color/pockpass_border</item>
+        <item name="colorControlActivated">@color/pockpass_primary</item>
+    </style>
+</resources>

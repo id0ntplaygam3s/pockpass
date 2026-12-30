@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The adaptive launcher icon's foreground, run 16: the same drawing as extension/icons/pockpass-icon.svg
+  (a cyan P in the outline of a mini phone), re-expressed on the 108x108 dp adaptive-icon canvas.
+
+  Geometry is the 512 px source scaled by 36/220 about the canvas centre and placed so the phone's
+  corners stay inside the 66 dp safe circle: the phone is 36x52 dp (its corner at (36,28) is 31.6 dp
+  from the centre, 33.3 with half the stroke, against the 33 dp guarantee) and the P's stem sits at
+  x=46.8 with a 7.527 dp bowl radius, exactly the source's 24 px stroke scaled by the same factor.
+  The background is not here: it is the ic_launcher_background colour behind this drawable, so the
+  launcher's own mask crops the dark field and not the drawing.
+
+  XML comments may not contain a double hyphen - the icon's SVG source carries a note about that.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- the phone: a 36x52 rounded rect, centred, stroked in the product cyan -->
+    <path
+        android:strokeColor="#22d3ee"
+        android:strokeWidth="3.27"
+        android:pathData="M41.24,28 H66.76 A5.24,5.24 0 0 1 72,33.24 V74.76 A5.24,5.24 0 0 1 66.76,80 H41.24 A5.24,5.24 0 0 1 36,74.76 V33.24 A5.24,5.24 0 0 1 41.24,28 Z" />
+    <!-- the P: one stroked path, stem then semicircular bowl, round caps and joins like the source -->
+    <path
+        android:strokeColor="#22d3ee"
+        android:strokeWidth="3.927"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M46.8,67.091 L46.8,40.909 L53.673,40.909 A7.527,7.527 0 0 1 53.673,55.964 L46.8,55.964" />
+</vector>
