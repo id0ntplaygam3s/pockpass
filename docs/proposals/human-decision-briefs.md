@@ -480,9 +480,6 @@ on one machine, with run-to-run spread unmeasured.
 
 <!-- citations:begin
 docs/receipts/canary-proposal-citations.sh	probe-baseline-green
-docs/receipts/probes/run-citation-baseline-drift.sh	self-hash
-docs/receipts/task9-80-citation-baseline-drift.log	PROPOSAL_CITATION_FAIL
-docs/receipts/task9-79-canary.log	CANARY_RUN_INCONCLUSIVE
 docs/gate-minimums.txt	CANARIES_PASS
 docs/receipts/run-canary-gates.sh	citation canaries
 docs/PROTOCOL.md	3.3.0-draft
@@ -493,24 +490,11 @@ relay/config.go	maxPhaseTimeoutSeconds
 relay/server.go	session_unavailable
 relay/session.go	armPhaseLocked
 relay/timeout_test.go	TestPhaseDeadlineIsCappedBySessionLifetime
-docs/BLOCKERS.md	B4
-docs/BLOCKERS.md	B5
-docs/BLOCKERS.md	B7
-docs/BLOCKERS.md	B8
-docs/BLOCKERS.md	B9
-docs/BLOCKERS.md	B10
-docs/BLOCKERS.md	B11
-docs/BLOCKERS.md	B12
-docs/BLOCKERS.md	B13
 docs/receipts/check-spec-pin-dates.py	pinned_published
 docs/receipts/provenance/trim-cache.py	adoptium-temurin21-releases.json
 docs/receipts/provenance-fetch.sh	adoptium-21.0.5_11.json
 docs/receipts/probes/run-pin-chain-comparison.sh	self-hash
-docs/receipts/task9-76-pin-chain.log	PIN_AGE_FAIL
-docs/receipts/task9-65-pin-age-drift.log	SIMULATED_TOMORROW
 .github/workflows/ci.yml	check-spec-pin-dates.py
-docs/BLOCKERS.md	B2
-docs/BLOCKERS.md	514
 docs/DECISIONS.md	D22
 docs/DECISIONS.md	D26
 docs/DECISIONS.md	D27
@@ -526,9 +510,6 @@ docs/receipts/check-no-machine-paths.py	SKIP_DIRS
 docs/receipts/run-canary-gates.sh	CANARIES_PASS
 docs/vectors/jvm/run-hpke-interop.sh	hpke
 docs/receipts/rfc9180-fetch.sh	test-vectors.json
-docs/receipts/task9-54-go-gate-stage-order.log	race
-docs/receipts/task9-55-proxy-docs-verification.log	TRUSTED_PROXIES
-docs/receipts/task9-58-pairing-window-probe.log	session_unavailable
 docs/receipts/probes/pairing-window-probe.mjs	rawConnect
 docs/receipts/probes/run-pairing-window-probe.sh	PAIRING_WINDOW_PROBE_DRIVER
 docs/proposals/pairing-window-budget.md	armPhaseLocked

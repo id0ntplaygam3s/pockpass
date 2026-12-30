@@ -343,10 +343,6 @@ docs/vectors/vectors.json	max_ttl_seconds
 docs/vectors/vectors.json	clock_tolerance_seconds
 docs/vectors/vectors.json	accept_rule
 docs/vectors/check-doc-vectors.mjs	max_ttl_seconds
-docs/receipts/task9-58-pairing-window-probe.log	session_expired
-docs/receipts/task9-58-pairing-window-probe.log	phone_send_timeout
-docs/receipts/task9-58-pairing-window-probe.log	session_unavailable
-docs/receipts/task9-58-pairing-window-probe.log	phase_deadline
 docs/receipts/probes/pairing-window-probe.mjs	rawConnect
 docs/receipts/probes/pairing-window-probe.mjs	PAIRING_WINDOW_PHANTOM_NOT_CONFIRMED
 docs/proposals/pairing-design.md	F1
@@ -356,5 +352,4 @@ docs/DECISIONS.md	D27
 docs/DECISIONS.md	D31
 docs/DECISIONS.md	D39
 docs/DECISIONS.md	D43
-docs/BLOCKERS.md	B8
 citations:end -->

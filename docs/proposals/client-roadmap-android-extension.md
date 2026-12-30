@@ -277,23 +277,17 @@ docs/PROTOCOL.md	8.5
 docs/PROTOCOL.md	8.6
 docs/PROTOCOL.md	grace period
 docs/PROTOCOL.md	3.3.0-draft
-docs/BLOCKERS.md	Phase 0 sign-off
-docs/BLOCKERS.md	API level 37
 docs/DECISIONS.md	D22
 docs/DECISIONS.md	D37
 docs/DECISIONS.md	D43
 docs/proposals/human-decision-briefs.md	Phase 0 sign-off
 docs/proposals/pairing-window-budget.md	5.3.1
-docs/receipts/task9-92-kotlin-recheck.log	KOTLIN VECTORS
-docs/receipts/task9-93-smoke-image-staleness.log	tls-unnamed
-docs/receipts/task9-94-run5-gate-sweep.log	DOC_GATES_ALL_GREEN
 docs/receipts/probes/run-smoke-image-staleness.sh	BUILD_COMMITS
 docs/receipts/check-proposal-citations.py	MIN_CITATIONS
 docs/receipts/canary-proposal-citations.sh	probe-baseline-green
 docs/receipts/run-canary-gates.sh	citation canaries
 docs/gate-minimums.txt	kotlin-grammar
 docs/gate-minimums.txt	CANARIES_PASS
-docs/PROGRESS.md	Run 5 (2026-12-01, local-only regime)
 docs/smoke/run-smoke.sh	SMOKE_GROUPS
 docs/smoke/relay-smoke.mjs	tls-unnamed
 docs/vectors/package.json	@hpke/core
@@ -322,8 +316,6 @@ android/crypto-core/src/pockpass/crypto/Credential.kt	CredentialLayout
 android/crypto-core/scripts/run-kotlin-vectors.sh	POCKPASS_KOTLIN_CACHE
 android/crypto-core/testdata/vectors.tsv	session_id_hex
 docs/vectors/gen-kotlin-cases.mjs	vectors.tsv
-docs/receipts/task9-95-kotlin-sensitivity.log	KOTLIN VECTORS
-docs/receipts/task9-96-relay-review-probes.log	PROBE1
 docs/PROTOCOL.md	5.4.4
 docs/PROTOCOL.md	5.4.5
 relay/session.go	phaseExtensionAck

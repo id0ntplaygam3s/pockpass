@@ -286,7 +286,6 @@ docs/PROTOCOL.md	Phase Deadlines
 docs/PROTOCOL.md	QR Payload Schema
 docs/PROTOCOL.md	Rate Limiting
 docs/PROTOCOL.md	peer_joined
-docs/BLOCKERS.md	B8
 docs/DECISIONS.md	D27
 docs/DECISIONS.md	D31
 docs/DECISIONS.md	D43
