@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>fixture: react-controlled</title>
+</head>
+<body>
+  <h1>Sign in</h1>
+  <div id="root"></div>
+  <!-- Vendored React 18 UMD production build (MIT banner intact), test-only directory. -->
+  <script src="../vendor/react.production.min.js"></script>
+  <script src="../vendor/react-dom.production.min.js"></script>
+  <script>
+    function LoginForm() {
+      const [username, setUsername] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      React.useEffect(() => {
+        // The ready flag is set from an effect, which runs after the commit: the runner fills
+        // against the page as React actually rendered it, not against an intention to render.
+        window.__frameworkReady = true;
+      }, []);
+      return React.createElement(
+        'form',
+        { method: 'post', action: '#' },
+        React.createElement(
+          'label',
+          null,
+          'Username ',
+          React.createElement('input', {
+            type: 'text',
+            name: 'username',
+            'data-probe': 'username',
+            value: username,
+            onChange: (event) => setUsername(event.target.value),
+          }),
+        ),
+        React.createElement(
+          'label',
+          null,
+          'Password ',
+          React.createElement('input', {
+            type: 'password',
+            name: 'password',
+            'data-probe': 'password',
+            value: password,
+            onChange: (event) => setPassword(event.target.value),
+          }),
+        ),
+        React.createElement('button', { type: 'submit' }, 'Sign in'),
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(LoginForm));
+  </script>
+</body>
+</html>

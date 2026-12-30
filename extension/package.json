@@ -1,0 +1,17 @@
+{
+  "name": "pockpass-extension",
+  "version": "0.2.3",
+  "private": true,
+  "type": "module",
+  "description": "Type markers only. This package has no dependencies and nothing installs into it: every third-party file the extension uses is pinned and vendored under extension/vendor/ by scripts/vendor-sync.mjs (PROTOCOL.md 3.5). The manifest, the service worker and the popup are loaded by Chrome, not by Node; \"type\": \"module\" exists so Node can import the protocol modules in extension/test/ without a loader.",
+  "scripts": {
+    "vendor:sync": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/vendor-sync.mjs",
+    "vendor:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-vendor.mjs",
+    "labels:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/gen-label-classes.mjs --check",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test/protocol.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test/hpke.test.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test/fill.test.mjs",
+    "test:browser": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test/browser.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

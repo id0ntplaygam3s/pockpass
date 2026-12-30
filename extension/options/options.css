@@ -1,0 +1,278 @@
+/* Run 14 (product polish): the Relay Settings page has the popup's palette and the phone's palette - the values
+   below are the hex codes in android/a1-shell/a1-shell/res/values/colors.xml - so the two screens and the app read
+   as one product. Nothing here is fetched: no font, no image, no script, no CDN; the extension serves this file
+   itself, which is what the CSP in manifest.json ('self' only) allows and `check-vendor.mjs` counts on.
+
+   It is a file rather than a <style> block because that CSP refuses an inline style: measured at run 14 by reading
+   `document.styleSheets` on the loaded page, which found 0 applied sheets and a transparent body while every rule
+   sat in an inline block in options.html. The page looked exactly as it had before the redesign, and a screenshot
+   of it proved the difference was not visible. `style="..."` attributes are refused by the same rule, so the two
+   spacings options.html used to ask for that way are the `.spaced` and `.tight` classes at the bottom.
+
+   This file styles the page. It carries no value, no setting and no permission: the controls, their ids and their
+   wording live in options.html, and options.js is what reads and saves them. */
+:root {
+  --bg: #0a0e17;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --line: #1e293b;
+  --line-strong: #2b3a52;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --faint: #475569;
+  --accent: #22d3ee;
+  --accent-dim: #0e7490;
+  --good: #34d399;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --radius: 8px;
+}
+
+body {
+  max-width: 520px;
+  margin: 2em auto;
+  padding: 0 1.2em 2em;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 15px/1.55 system-ui, sans-serif;
+}
+
+h1 {
+  font-size: 1.35em;
+  margin: 0 0 0.2em;
+  letter-spacing: 0.03em;
+}
+
+label {
+  display: block;
+  margin: 1.1em 0 0.3em;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.88em;
+}
+
+/* A checkbox and its sentence are one control, so they are one line, and the label is not muted: the words next to
+   a checkbox are the warning that has to be readable before the box is ticked. */
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 500;
+  font-size: 0.95em;
+  color: var(--ink);
+}
+
+input[type='text'],
+input[type='password'],
+input[type='number'] {
+  width: 100%;
+  padding: 0.55em 0.6em;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: ui-monospace, monospace;
+  font-size: 0.92em;
+}
+
+input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+
+input:disabled {
+  accent-color: var(--faint);
+}
+
+/* What the live check in options.js says about the relay field, as a class: options.js used to write
+   `style.borderColor` through the DOM, which works but lives nowhere, and a `style="..."` attribute in the markup
+   would be refused. Only a field someone has typed in can be marked. */
+input.invalid {
+  border-color: var(--bad);
+}
+
+button {
+  margin-top: 1.1em;
+  padding: 0.6em 1.2em;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent-dim);
+}
+
+button:disabled {
+  color: var(--faint);
+  border-color: var(--line);
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The two buttons that change something are filled; the one that only asks a question about the relay is not. The
+   clipboard button is amber because it is the setting that hands the password to the shell. */
+#save {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #06222a;
+}
+
+#copyToggle {
+  border-color: var(--warn);
+  background: transparent;
+  color: var(--warn);
+}
+
+.note {
+  font-size: 0.82em;
+  color: var(--muted);
+  margin-top: 0.35em;
+}
+
+.note strong {
+  color: var(--warn);
+}
+
+code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.92em;
+  color: var(--ink);
+}
+
+/* Every status line is a bordered band, so a result is not confused with the page's own explanatory prose: on this
+   page a sentence that was typed by the product and a sentence that was always there have to be told apart. */
+.status {
+  margin-top: 0.7em;
+  padding: 0.5em 0.7em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.88em;
+  min-height: 1.3em;
+}
+
+.status.ok {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.status.err {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+.hint {
+  font-size: 0.82em;
+  color: var(--faint);
+  margin-top: 0.2em;
+}
+
+/* The two spacings options.html used to ask for with a `style="..."` attribute, which the same CSP refuses. */
+.check.spaced {
+  margin-top: 1.1em;
+}
+
+.check.tight {
+  margin-top: 0.4em;
+}
+
+/* Run 16: the page is grouped into sections (connection security, the saved relay, session settings,
+   clipboard/token/diagnostics). A section is a titled block, so a person can find "where the relay is"
+   by heading instead of scrolling a single column of labels. Nothing here is fetched; the rules are the
+   palette already above. */
+section {
+  margin-top: 1.6em;
+}
+
+section h2 {
+  font-size: 1.02em;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.1em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+/* The per-URL cleartext warning is a status band in the warning colour: the same shape as every other
+   result line on the page, because it is one - what the live check says about the URL in the field. */
+.status.warn {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+/* The saved relay is a list entry even though there is exactly one: the owner's target design lists the
+   saved relay with a delete action, and a list-shaped entry is what a second relay would drop into later
+   without moving anything. The delete button sits outside the entry so the armed state and its status
+   line survive the entry being removed. */
+.relay-entry {
+  margin-top: 0.6em;
+  padding: 0.7em 0.8em;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.relay-entry-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.relay-entry-line code {
+  word-break: break-all;
+}
+
+.tag {
+  flex: none;
+  padding: 0.1em 0.55em;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.tag.tls {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.tag.cleartext {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+#savedRelayFacts {
+  margin: 0.35em 0 0;
+}
+
+/* Delete is destructive and the one control here that removes something, so it is outlined in the
+   refusal colour rather than filled like save; the armed second press fills it, which is the page's
+   way of saying "this press does something". */
+#deleteRelay {
+  margin-top: 0.7em;
+  border-color: var(--bad);
+  background: transparent;
+  color: var(--bad);
+}
+
+#deleteRelay:hover:not(:disabled) {
+  border-color: var(--bad);
+}
+
+#deleteRelay.armed {
+  background: var(--bad);
+  color: #2a0606;
+}

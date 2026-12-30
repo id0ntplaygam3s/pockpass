@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fixture: otp-and-mfa-fields</title></head>
+<body>
+  <h1>Sign in</h1>
+  <form method="post" action="#">
+    <label>Username <input type="text" name="username" data-probe="username"></label>
+    <label>Password <input type="password" name="password" data-probe="password"></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <h2>Two-factor</h2>
+  <form method="post" action="#">
+    <label>OTP <input type="text" name="otp_code" data-probe="otp"></label>
+    <label>Verification code <input type="text" name="verification_code" data-probe="vcode"></label>
+    <button type="submit">Verify</button>
+  </form>
+</body></html>

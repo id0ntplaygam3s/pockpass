@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fixture: dynamic-insert</title></head>
+<body>
+  <h1>Sign in</h1>
+  <div id="slot"><p>Loading&hellip;</p></div>
+  <script>
+    setTimeout(function () {
+      document.getElementById('slot').innerHTML =
+        '<form method="post" action="#">' +
+        '<label>Username <input type="text" name="username" data-probe="username"></label>' +
+        '<label>Password <input type="password" name="password" data-probe="password"></label>' +
+        '<button type="submit">Sign in</button>' +
+        '</form>';
+      window.__fixtureReady = true;
+    }, 300);
+  </script>
+</body></html>

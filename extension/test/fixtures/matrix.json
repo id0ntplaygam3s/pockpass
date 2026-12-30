@@ -1,0 +1,494 @@
+{
+  "$comment": [
+    "The autofill fixture matrix (brief §9, plan fixture-matrix section). Every expectation here is written",
+    "BEFORE the browser gate is run, and the gate measures against it: a fixture that fills when this says",
+    "refuse, or refuses when this says fill, is a gate failure. No post-hoc exclusions: the supported set",
+    "below IS the measurement denominator.",
+    "",
+    "supported semantics:",
+    "  true     the engine is expected to auto-identify and fill the `landed` fields, nothing else.",
+    "  false    the engine is expected to refuse with exactly `reason`, writing nothing.",
+    "  The targets (brief §9): >= 95% correct auto-identification across supported fixtures, 100% refusal",
+    "  conformance across supported:false fixtures, and zero writes to any probe not listed in `landed`,",
+    "  zero form submissions, on every fixture regardless of class.",
+    "",
+    "Probes are `data-probe` attributes on elements (data-* is not part of the classification haystack,",
+    "so a probe marker can never change what the engine decides). The runner walks open shadow roots for",
+    "probes, compares values INSIDE the page, and returns booleans only: no generated credential value",
+    "ever reaches the gate log or this repository (brief §9D).",
+    "",
+    "mode: 'both' asks for both halves; 'username'/'password' send fields:['username'] / ['password'],",
+    "the staged-login request shape (content/fill.js payload parsing).",
+    "",
+    "readyFlag: a window boolean the fixture sets when its own asynchronous work (framework render,",
+    "delayed insertion, modal open) is done; the runner waits for it before filling.",
+    "",
+    "childFrame: a second measurement inside the iframe's own execution context, called with the MAIN",
+    "frame's originCanonical — exactly what the worker's allFrames fan-out does. crossOriginChild: true",
+    "makes the runner serve the child from a second loopback origin so the origins genuinely differ.",
+    "",
+    "preOpen (F7): the fill attempted while the modal is closed, expected to refuse on visibility.",
+    "postRender (F8): an unrelated re-render the fixture performs AFTER a successful fill; the value is",
+    "expected to be gone afterwards. That is a page behaviour the engine cannot prevent — the engine's",
+    "guarantee ends at write-time verification (content/fill.js writeAndVerify) — and the gate records",
+    "it as measured fact rather than pretending persistence."
+  ],
+  "fixtures": [
+    {
+      "id": "conventional-form",
+      "file": "static/conventional-form.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "The baseline: one form, name=username, type=password. Everything else is a variation."
+    },
+    {
+      "id": "email-password",
+      "file": "static/email-password.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "email", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "type=email named email: keyword evidence, not the type tier (the bare type=email stays refused)."
+    },
+    {
+      "id": "no-autocomplete",
+      "file": "static/no-autocomplete.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "handle", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "No autocomplete attributes anywhere; `handle` is brief §2A keyword evidence."
+    },
+    {
+      "id": "autocomplete-off-username",
+      "file": "static/autocomplete-off-username.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "user", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "autocomplete=off no longer disqualifies (the loaded.com measurement, fill.js autocomplete-off comment); the keyword `user` carries it."
+    },
+    {
+      "id": "generic-field-names",
+      "file": "static/generic-field-names.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "no_username_field", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true
+      },
+      "notes": "field_a / field_b carry no identifier evidence. The password is found; the username is not, and the fill refuses rather than guessing a box whose name says nothing."
+    },
+    {
+      "id": "unlabelled-form",
+      "file": "static/unlabelled-form.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "no_username_field", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true
+      },
+      "notes": "Structurally a login form, but the text input has no name, id, label or placeholder: nothing distinguishes it from any other text box, so it stays refused."
+    },
+    {
+      "id": "newsletter-field",
+      "file": "static/newsletter-field.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "The newsletter email input (brief §3B negative evidence) must stay empty while the login fills. Its name matches the negative regex before the keyword regex ever sees it."
+    },
+    {
+      "id": "search-field",
+      "file": "static/search-field.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "A type=search site search must stay empty; the login fills."
+    },
+    {
+      "id": "login-and-registration",
+      "file": "static/login-and-registration.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "ambiguous_password_fields", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true,
+        "ambiguousPasswordFields": 2
+      },
+      "notes": "Login plus registration on one page: two live password fields. The password gate runs before any username search and refuses; writing the credential into the registration's confirm box would be a guess about which account it belongs to."
+    },
+    {
+      "id": "two-password-fields",
+      "file": "static/two-password-fields.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "ambiguous_password_fields", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true,
+        "ambiguousPasswordFields": 2
+      },
+      "notes": "One form, password plus confirm-password: same refusal, single-form shape."
+    },
+    {
+      "id": "two-username-fields",
+      "file": "static/two-username-fields.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "ambiguous_username_fields", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true,
+        "ambiguousUsernameFields": 2
+      },
+      "notes": "One password, two keyword-tier identifier candidates in the SAME form (username + account): the form-context tiebreak finds two survivors sharing the password's form, so the refusal is ambiguous_username_fields with the tied count, never a coin flip (brief §3D)."
+    },
+    {
+      "id": "hidden-login-form",
+      "file": "static/hidden-login-form.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "no_password_field", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true
+      },
+      "notes": "The form carries the hidden attribute: every field inside is invisible, the password gate sees zero live password fields, and the fill refuses. The census still runs (the origin check passed) and reports the fields as invisible — reach is honest about itself."
+    },
+    {
+      "id": "otp-and-mfa-fields",
+      "file": "static/otp-and-mfa-fields.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "A login page that also carries an OTP field (secret_name evidence) and a verification-code field (no identifier evidence): neither may ever be touched. This fixture measures the never-fill guarantee on the fields it names."
+    },
+    {
+      "id": "login-dialog",
+      "file": "static/login-dialog.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "The login lives in a visible overlay dialog, not in the page flow: visibility is per-element, so a positioned container changes nothing."
+    },
+    {
+      "id": "inputs-outside-form",
+      "file": "static/inputs-outside-form.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "No <form> element at all: a single username candidate and a single password field need no form context, and none is required."
+    },
+    {
+      "id": "username-first-stage",
+      "file": "static/username-first-stage.html",
+      "group": "static",
+      "supported": true,
+      "mode": "username",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 1,
+        "landed": { "username": "username" },
+        "secretLanded": false, "census": true
+      },
+      "notes": "Stage 1 of a staged login (the login.yahoo.com shape): fields:['username'] writes the identifier half and nothing else. The password field stays empty; the ack says the secret did not land."
+    },
+    {
+      "id": "password-second-stage",
+      "file": "static/password-second-stage.html",
+      "group": "static",
+      "supported": true,
+      "mode": "password",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 1,
+        "landed": { "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "Stage 2: fields:['password'] after the user pressed the page's own Next. The username half is not rewritten."
+    },
+    {
+      "id": "dynamic-insert",
+      "file": "static/dynamic-insert.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__fixtureReady",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "The form does not exist until 300 ms after load. The engine re-discovers on every call, so what matters is that the fill runs against the page as it IS at write time."
+    },
+    {
+      "id": "dynamic-replace",
+      "file": "static/dynamic-replace.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__fixtureReady",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "The form at load is replaced by fresh nodes at 300 ms. Any cached element reference would now be detached; the engine holds none."
+    },
+    {
+      "id": "shadow-open-root",
+      "file": "static/shadow-open-root.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "The form lives inside an open shadow root. This fixture also settles empirically, in real Chromium, whether writeAndVerify's isConnected check accepts a node inside a shadow tree attached to a connected host — the plan flagged it as the one engine assumption only a real browser can answer."
+    },
+    {
+      "id": "shadow-nested-roots",
+      "file": "static/shadow-nested-roots.html",
+      "group": "static",
+      "supported": true,
+      "mode": "both",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "A shadow root inside a shadow root: the walk enters open roots recursively (depth cap 12, node cap 5000)."
+    },
+    {
+      "id": "same-origin-iframe",
+      "file": "static/same-origin-iframe.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "no_password_field", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true
+      },
+      "childFrame": {
+        "file": "static/child-login.html",
+        "expect": {
+          "filled": true, "reason": null, "fieldCount": 2,
+          "landed": { "username": "username", "password": "password" },
+          "secretLanded": true, "census": true
+        }
+      },
+      "notes": "The login lives in a same-origin iframe. The main frame sees zero inputs and refuses honestly (its census says totalInputs 0 — reach, not a wrong page); called in the child's own context with the paired origin — exactly what the worker's allFrames fan-out does — the engine fills it. Two measurements, one fixture."
+    },
+    {
+      "id": "cross-origin-iframe",
+      "file": "static/cross-origin-iframe.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "crossOriginChild": true,
+      "expect": {
+        "filled": false, "reason": "no_password_field", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true
+      },
+      "childFrame": {
+        "file": "static/child-login.html",
+        "expect": {
+          "filled": false, "reason": "frame_origin_mismatch", "fieldCount": 0,
+          "landed": {}, "secretLanded": false, "census": false
+        }
+      },
+      "notes": "The child is served from a second loopback origin, so the origins genuinely differ. The frame gate refuses the write (frame_origin_mismatch, never origin_changed - the tab did not navigate), the child stays undescribed (no census), and nothing is written there. The main frame's own refusal is the one that can name a close; the child's mismatch is advisory by design (service-worker.js aggregation). Under the same-site widening (owner decision D-SAME-SITE-FRAMES, 2026-12-11) this child stays refused: its host is identical to the paired host, and the widening only reaches different hosts on one registrable domain."
+    },
+    {
+      "id": "multiple-login-forms",
+      "file": "static/multiple-login-forms.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "ambiguous_password_fields", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true,
+        "ambiguousPasswordFields": 2
+      },
+      "notes": "Two complete login forms (work + personal): two live password fields, refusal, no guess."
+    },
+    {
+      "id": "no-login-page",
+      "file": "static/no-login-page.html",
+      "group": "static",
+      "supported": false,
+      "mode": "both",
+      "expect": {
+        "filled": false, "reason": "no_password_field", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true
+      },
+      "notes": "A content page with a search box, a newsletter input and a comment field: no password field anywhere, refusal, and every probe stays empty."
+    },
+    {
+      "id": "react-controlled",
+      "file": "framework/react-controlled.html",
+      "group": "framework",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__frameworkReady",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "React 18 UMD (vendored, MIT banner intact), controlled inputs with useState. The write goes through the prototype's native setter plus input/change events, which is what React's synthetic event system sees as typing: the state updates, the re-render keeps the value, and the field is not snapped back. Measured, not assumed (brief §8)."
+    },
+    {
+      "id": "vue-controlled",
+      "file": "framework/vue-controlled.html",
+      "group": "framework",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__frameworkReady",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "Vue 3.4 global production build (vendored), v-model on both inputs: same native-setter-plus-events path, measured."
+    },
+    {
+      "id": "angular-style-mechanics",
+      "file": "framework/angular-style-mechanics.html",
+      "group": "framework",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__frameworkReady",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "HAND-ROLLED Angular-style mechanics, LABELED AS SUCH: a model object, an input listener, and a re-render that re-assigns values from the model the way Angular's default value accessor does. Vendoring a real Angular application bundle is impractical at this repo's zero-build step, so this fixture proves the mechanics it contains and the final report records the evidence level honestly — it does NOT claim real-Angular support from this file."
+    },
+    {
+      "id": "framework-delayed-render",
+      "file": "framework/framework-delayed-render.html",
+      "group": "framework",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__frameworkReady",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "React renders the form 600 ms after load and sets the ready flag when the commit lands: the fill runs against the rendered page, not the placeholder."
+    },
+    {
+      "id": "framework-hydration-replace",
+      "file": "framework/framework-hydration-replace.html",
+      "group": "framework",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__frameworkReady",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "Static markup at load, then React replaces the whole subtree with controlled inputs at 400 ms (the hydration-replace shape). The ready flag is set only after the replacement commits, so the fill measures the post-replacement page."
+    },
+    {
+      "id": "spa-navigation",
+      "file": "framework/spa-navigation.html",
+      "group": "framework",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__frameworkReady",
+      "preClick": "#open-signin",
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "The login form lives behind an in-page navigation: the runner presses the fixture's own sign-in button, waits for the second view to render, then fills. No URL navigation is involved."
+    },
+    {
+      "id": "modal-login",
+      "file": "framework/modal-login.html",
+      "group": "framework",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__modalReady",
+      "openButton": "#open-modal",
+      "preOpen": {
+        "filled": false, "reason": "no_password_field", "fieldCount": 0,
+        "landed": {}, "secretLanded": false, "census": true
+      },
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "The login form is in a modal that is closed at load. Two measurements: the closed state must refuse (the fields are invisible — visibility is per-element, and a closed dialog hides them), and after the fixture's own open button runs, the fill lands. The closed-state refusal is the same reach honesty the census reports."
+    },
+    {
+      "id": "reset-on-unrelated-render",
+      "file": "framework/reset-on-unrelated-render.html",
+      "group": "framework",
+      "supported": true,
+      "mode": "both",
+      "readyFlag": "__frameworkReady",
+      "postRender": { "trigger": "#unrelated-render", "clearsValues": true },
+      "expect": {
+        "filled": true, "reason": null, "fieldCount": 2,
+        "landed": { "username": "username", "password": "password" },
+        "secretLanded": true, "census": true
+      },
+      "notes": "After a successful, verified fill, an UNRELATED state change re-renders the subtree with a fresh key, which recreates the inputs and drops the values. The gate measures the fill (landed, verified at write time) and then measures the reset as page behaviour: the value is expected to be gone, and the report records that no fill engine can promise persistence across arbitrary page rewrites. writeAndVerify's immediate-clearing detection is what stands between this and a false success."
+    }
+  ]
+}

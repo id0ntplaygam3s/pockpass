@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>fixture: angular-style-mechanics</title>
+</head>
+<body>
+  <!--
+    HAND-ROLLED Angular-style mechanics, LABELED AS SUCH.
+
+    This fixture does NOT vendor a real Angular application bundle: this repository's extension
+    has a zero-build step, and an Angular app is a compiled artifact, so shipping one here would
+    mean committing a build output the repo does not otherwise carry. What it does carry is the
+    mechanics a default Angular value accessor exercises on a controlled input: a model object,
+    an input listener that writes the model, and a re-render that re-assigns the view's value
+    from the model after every change - so a write that the model accepts survives the re-render,
+    and one it does not accept is snapped back.
+
+    The final report records this evidence level honestly: the fixture proves the mechanics it
+    contains, not "Angular support" as a category claim.
+  -->
+  <h1>Sign in</h1>
+  <form method="post" action="#">
+    <label>Username <input type="text" name="username" data-probe="username"></label>
+    <label>Password <input type="password" name="password" data-probe="password"></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <script>
+    const model = { username: '', password: '' };
+    const inputs = {
+      username: document.querySelector('[data-probe="username"]'),
+      password: document.querySelector('[data-probe="password"]'),
+    };
+    // The "change detection" pass: after any change, the view is re-assigned from the model,
+    // the way Angular's DefaultValueAccessor writes the model value back to the view.
+    function reRender() {
+      inputs.username.value = model.username;
+      inputs.password.value = model.password;
+    }
+    for (const key of Object.keys(inputs)) {
+      inputs[key].addEventListener('input', () => {
+        model[key] = inputs[key].value;
+        reRender();
+      });
+    }
+    // Static markup: the bindings are live as the document parses, so the page is ready at load.
+    window.__frameworkReady = true;
+  </script>
+</body>
+</html>

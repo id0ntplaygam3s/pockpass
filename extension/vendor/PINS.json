@@ -1,0 +1,78 @@
+{
+  "purpose": "Pinned sources for the files vendored under extension/vendor. vendor-sync.mjs downloads exactly these - npm tarballs checked against their registry integrity hash, github-commit pins fetched as the raw file at the named commit - verifies each payload against its recorded sha512 integrity string, and records a per-file hash inventory in vendor/VENDOR.tsv. Versions are chosen to satisfy PROTOCOL.md 3.5 (no pin younger than 14 days) and are recorded with the date they were measured against.",
+  "measured_on": "2026-12-25",
+  "packages": [
+    {
+      "name": "@hpke/core",
+      "version": "1.10.1",
+      "integrity": "sha512-VZOk0rHC4vPsbW/fIRz7Q2IviSl0+9dRhP9yi/PmkKVKjj4vZDs1ufkN47twBFLZmiw37YFtTqBrxKAI7dlOrg==",
+      "published": "2026-11-08",
+      "source": "docs/vectors/package-lock.json (the same pin PROTOCOL.md 3.2 names and docs/receipts/verify-pin-content.py measures)",
+      "license": "MIT",
+      "keep": ["package.json", "LICENSE", "esm/**/*.js"],
+      "drop": ["esm/**/*.d.ts"],
+      "rewrites": { "@hpke/common": "@hpke/common/esm/mod.js" }
+    },
+    {
+      "name": "@hpke/common",
+      "version": "1.13.0",
+      "integrity": "sha512-PqaJR89RWJQmt/WOGuBLrcrtXtEMbWu91XIbxDjKDTDgKvqvhlxOzQ9BAf9a0Q+yqqbTtQ0pK6KUyVi2WMehbA==",
+      "published": "2026-11-07",
+      "source": "docs/vectors/package-lock.json (transitive dependency of the two pins above)",
+      "license": "MIT",
+      "keep": ["package.json", "LICENSE", "esm/**/*.js"],
+      "drop": ["esm/**/*.d.ts"],
+      "rewrites": {}
+    },
+    {
+      "name": "@hpke/dhkem-x25519",
+      "version": "1.8.1",
+      "integrity": "sha512-bAshBoHmVKJY8MQdl09E8dRsfPUfWwniqCOCAOAN6IlUZzpZFI/QG6hAXqIQpu/XNDPSl0tXYBocq4423whXpg==",
+      "published": "2026-11-08",
+      "source": "docs/vectors/package-lock.json (the same pin PROTOCOL.md 3.2 names)",
+      "license": "MIT",
+      "keep": ["package.json", "LICENSE", "esm/**/*.js"],
+      "drop": ["esm/**/*.d.ts"],
+      "rewrites": { "@hpke/common": "@hpke/common/esm/mod.js" }
+    },
+    {
+      "name": "qrcode-generator",
+      "version": "2.0.4",
+      "integrity": "sha512-mZSiP6RnbHl4xL2Ap5HfkjLnmxfKcPWpWe/c+5XxCuetEenqmNFf1FH/ftXPCtFG5/TDobjsjz6sSNL0Sr8Z9g==",
+      "published": "2025-08-07",
+      "source": "registry.npmjs.org (npm view dist.integrity and the time map, measured 2026-12-01)",
+      "license": "MIT",
+      "license_note": "npm pack qrcode-generator@2.0.4 ships no LICENSE file (measured: its tarball holds package.json, README.md, dist/, experiment/ and test/), so the licence claim comes from the package.json license field and the upstream repository README.",
+      "keep": ["package.json", "dist/qrcode.mjs"],
+      "drop": [],
+      "rewrites": {}
+    },
+    {
+      "name": "jsqr",
+      "version": "1.4.0",
+      "integrity": "sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==",
+      "published": "2021-04-24",
+      "source": "registry.npmjs.org (npm view dist.integrity and the time map, measured 2026-12-01)",
+      "license": "Apache-2.0",
+      "keep": ["package.json", "LICENSE", "dist/jsQR.js"],
+      "drop": [],
+      "rewrites": {},
+      "used_by": "extension/test/phone-sim.mjs only; the shipped extension never imports it (extension/scripts/check-vendor.mjs asserts this)"
+    },
+    {
+      "name": "publicsuffix-list",
+      "version": "46320cb23b6d1c992705ca025e47ff1ec3e2e3a5",
+      "integrity": "sha512-foq4MVv3zNBdWb0i1YZ8EHAF5hozhQRjV7TjR+e29CdbiXSt8Ko6AwAgCh+XjFGHgUpBdliGN/l5tTdQtkLjKw==",
+      "published": "2026-12-08",
+      "source": "github.com/publicsuffix/list commit 46320cb23b6d1c992705ca025e47ff1ec3e2e3a5 (committed 2026-12-08T20:44:53Z): the raw public_suffix_list.dat at that commit, fetched 2026-12-25 from the pinned raw-commit URL; the version column IS the commit the file is pinned to",
+      "license": "MPL-2.0",
+      "license_note": "The upstream file carries the Mozilla Public License 2.0 header in its own leading comment lines (the .dat ships no separate LICENSE file), so the licence claim is the in-file header.",
+      "fetch": "github-commit",
+      "repo": "publicsuffix/list",
+      "upstream_path": "public_suffix_list.dat",
+      "keep": ["public_suffix_list.dat"],
+      "drop": [],
+      "rewrites": {}
+    }
+  ]
+}

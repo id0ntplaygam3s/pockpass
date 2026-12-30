@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>fixture: spa-navigation</title>
+</head>
+<body>
+  <!--
+    The login form lives behind an in-page navigation: the runner presses this fixture's own
+    sign-in button, the second view renders, and no URL navigation is involved. Plain DOM here -
+    the shape under test is "the form does not exist in the visible document until the page's own
+    control shows it", which is what a client-rendered router produces.
+  -->
+  <div id="view-home">
+    <h1>Store</h1>
+    <p>Welcome. Sign in to continue.</p>
+    <button type="button" id="open-signin">Sign in</button>
+  </div>
+  <div id="view-login" hidden>
+    <h1>Sign in</h1>
+    <form method="post" action="#">
+      <label>Username <input type="text" name="username" data-probe="username"></label>
+      <label>Password <input type="password" name="password" data-probe="password"></label>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+  <script>
+    document.getElementById('open-signin').addEventListener('click', () => {
+      document.getElementById('view-home').hidden = true;
+      document.getElementById('view-login').hidden = false;
+      // The second view is in the document and visible: the ready flag says so.
+      window.__frameworkReady = true;
+    });
+  </script>
+</body>
+</html>

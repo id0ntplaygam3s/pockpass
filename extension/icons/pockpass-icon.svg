@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The Pockpass mark, run 16 (owner field feedback): a cyan "P" in the outline of a mini phone, on the
+  app's dark background - "pockpass", read as a picture. One source for both platforms:
+
+    - Chrome cannot use an SVG as a manifest icon, so scripts/rasterize-icons.mjs renders this file
+      through headless Chromium (a square window plus the screenshot flag) into the 16/32/48/128 PNGs
+      the manifest's `icons` entry names. The PNGs are generated output and are gitignored: the
+      committed-secrets scan refuses to read NUL bytes, so binaries never enter git and the SVG below
+      is the only committed source of the icon.
+    - Note for anyone editing this comment: XML comments may not contain a double hyphen, which is
+      what made an earlier draft of this file parse as an error page and rasterize blank.
+    - Android (minSdk 26, so adaptive icons need no legacy fallback) carries the same drawing as a
+      vector drawable, res/drawable/ic_launcher_foreground.xml, over the same dark background color;
+      the two files are hand-derived from this geometry and check-source-parity keeps the mirrors even.
+
+  Palette is the product's, not a new one: #0a0e17 is pockpass_bg and the popup's bg custom property,
+  #22d3ee is pockpass_primary and the popup's accent custom property (res/values/colors.xml, popup.css).
+
+  Geometry, 512x512: the phone is a 220x320 rounded rect (rx 32) centred at (256, 256), stroked 20;
+  the P is one stroked path - stem x=212 from y=336 up to y=176, then a semicircular bowl of radius
+  46 back to the stem at y=268 - stroked 24 with round caps and joins, so the glyph and the outline
+  share one weight family. The P's bounding box (200..312, 164..348 with stroke) is centred on the
+  phone's centre on both axes. Nothing else is on the canvas: at 16 px the phone is seven pixels
+  wide, and every extra mark competes with the P for the pixels that are left.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0a0e17"/>
+  <rect x="146" y="96" width="220" height="320" rx="32" fill="none" stroke="#22d3ee" stroke-width="20"/>
+  <path d="M 212 336 L 212 176 L 254 176 A 46 46 0 0 1 254 268 L 212 268"
+        fill="none" stroke="#22d3ee" stroke-width="24"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

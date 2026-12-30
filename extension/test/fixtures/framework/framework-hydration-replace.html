@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>fixture: framework-hydration-replace</title>
+</head>
+<body>
+  <h1>Sign in</h1>
+  <!-- The load-time markup: plain, uncontrolled inputs, as a server-rendered page would ship. -->
+  <div id="root">
+    <form method="post" action="#">
+      <label>Username <input type="text" name="username" data-probe="username"></label>
+      <label>Password <input type="password" name="password" data-probe="password"></label>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+  <!-- Vendored React 18 UMD production build (MIT banner intact), test-only directory. -->
+  <script src="../vendor/react.production.min.js"></script>
+  <script src="../vendor/react-dom.production.min.js"></script>
+  <script>
+    function ControlledForm() {
+      const [username, setUsername] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      React.useEffect(() => {
+        // The flag is set only after the replacement commits: every element reference the load-time
+        // markup held is detached by then, and the fill must measure the post-replacement page.
+        window.__frameworkReady = true;
+      }, []);
+      return React.createElement(
+        'form',
+        { method: 'post', action: '#' },
+        React.createElement(
+          'label',
+          null,
+          'Username ',
+          React.createElement('input', {
+            type: 'text',
+            name: 'username',
+            'data-probe': 'username',
+            value: username,
+            onChange: (event) => setUsername(event.target.value),
+          }),
+        ),
+        React.createElement(
+          'label',
+          null,
+          'Password ',
+          React.createElement('input', {
+            type: 'password',
+            name: 'password',
+            'data-probe': 'password',
+            value: password,
+            onChange: (event) => setPassword(event.target.value),
+          }),
+        ),
+        React.createElement('button', { type: 'submit' }, 'Sign in'),
+      );
+    }
+    // The hydration-replace shape: at 400 ms the whole subtree is dropped and re-rendered as
+    // controlled inputs. Any cached element reference would now be detached; the engine holds none.
+    setTimeout(() => {
+      const container = document.getElementById('root');
+      container.replaceChildren();
+      ReactDOM.createRoot(container).render(React.createElement(ControlledForm));
+    }, 400);
+  </script>
+</body>
+</html>

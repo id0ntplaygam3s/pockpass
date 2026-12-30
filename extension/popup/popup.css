@@ -1,0 +1,416 @@
+/* Run 14 (product polish): the popup's palette is the phone's palette. The values below are the hex
+   codes in android/a1-shell/a1-shell/res/values/colors.xml - background, surface, primary, text, border -
+   so the two halves of one product read as the same product instead of as two tools that happen to talk
+   to each other. Nothing here is fetched: no font, no image, no script, no CDN. The page is styled from this file
+   and nothing else - the Relay Settings page has its own copy of the same values in ../options/options.css, because
+   the CSP in manifest.json ('self' only) refuses an inline style block, and that is also what `check-vendor.mjs`
+   counts on. */
+:root {
+  --bg: #0a0e17;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --line: #1e293b;
+  --line-strong: #2b3a52;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --faint: #475569;
+  --accent: #22d3ee;
+  --accent-dim: #0e7490;
+  --good: #34d399;
+  --bad: #f87171;
+  --warn: #fbbf24;
+  --radius: 8px;
+  font-size: 14px;
+}
+
+body {
+  width: 344px;
+  margin: 0;
+  padding: 14px 16px 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 14px/1.5 system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Run 15 §7: the title and the Settings control share one row; the header's own flex keeps that row on the
+   start and the page origin on the end, exactly where the origin sat before. */
+.title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+h1 {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.origin {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+/* Where a pairing is, in the product's own words. `popup.js` sets data-phase from the worker's snapshot
+   phase and nothing else: the strip is a view of the state machine, not a second account of it. */
+.phase {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.phase li {
+  flex: 1;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--faint);
+  font-size: 11px;
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+body[data-phase='idle'] .phase li[data-phase='idle'],
+body[data-phase='pairing'] .phase li[data-phase='pairing'],
+body[data-phase='offer'] .phase li[data-phase='offer'],
+body[data-phase='closed'] .phase li[data-phase='closed'] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+/* Closed is not a thing to do, so its chip keeps the highlight the rule above gives it and only loses the
+   accent border: the strip says where this pairing ended without offering it as an action. */
+body[data-phase='closed'] .phase li[data-phase='closed'] {
+  border-color: var(--muted);
+}
+
+/* A section is a card: one bordered block per state, so the popup reads as the one thing it is doing. */
+section,
+details#settings {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+button {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 8px 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent-dim);
+}
+
+button:disabled {
+  color: var(--faint);
+  border-color: var(--line);
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Run 15 §7: the Settings control is a ghost button - no fill, no heavy border - so it reads as navigation
+   and never as the primary action. It brightens to full ink on hover and keeps the shared focus ring. */
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+button.ghost:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+/* The button a person is meant to press is filled; the ones that stop something are outlined in the
+   colour of stopping; the explanatory ones are plain. Weight, not size, carries the difference. */
+button.primary,
+button#approve,
+button#start,
+button#grant,
+button#save,
+button#again {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #06222a;
+}
+
+button.primary:disabled {
+  background: var(--accent-dim);
+  border-color: var(--accent-dim);
+  color: var(--faint);
+}
+
+button.danger,
+button#deny,
+button#cancel {
+  border-color: var(--bad);
+  background: transparent;
+  color: var(--bad);
+}
+
+button#approveUser,
+button#approvePassword,
+button#remark,
+button#reveal,
+button#copyPassword,
+button#clearClipboard {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+/* A countdown, drawn from the worker's own expiry instant. The bar is the fraction of the window left,
+   and the sentence beside it names which window that is; the width is never the only thing that says it. */
+.timer {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.timer-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.timer-bar span {
+  display: block;
+  height: 100%;
+  width: var(--remaining, 100%);
+  background: var(--accent);
+}
+
+.timer.low .timer-bar span {
+  background: var(--warn);
+}
+
+.timer.spent .timer-bar span {
+  background: var(--faint);
+}
+
+.qr {
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #f8fafc;
+  margin-bottom: 8px;
+}
+
+.qr svg {
+  width: 232px;
+  height: 232px;
+  image-rendering: crispEdges;
+}
+
+/* The pairing payload is one long base64url string with no break opportunities, so it is wrapped
+   rather than scrolled: a textarea the user has to scroll sideways cannot be selected in full, and
+   selecting it whole is the point (the phone app has a paste box, and copying beats re-scanning). */
+.qrtextlabel {
+  font-size: 11.5px;
+}
+
+.qrtext {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--muted);
+  font: 11.5px/1.35 ui-monospace, monospace;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+.status {
+  color: var(--muted);
+  font-size: 12.5px;
+  min-height: 1.2em;
+}
+
+.status.good {
+  color: var(--good);
+}
+
+.status.bad {
+  color: var(--bad);
+}
+
+.mono {
+  font-family: ui-monospace, monospace;
+}
+
+.offer {
+  font-size: 13px;
+}
+
+/* The masked credential line in the offer section: two rows, label then value. The password row is a
+   fixed-length mask by construction (popup.js PASSWORD_MASK), so its width says nothing about the real
+   password. */
+.credential {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 12.5px;
+}
+
+.credential dt {
+  color: var(--muted);
+}
+
+.credential dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--bad);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--bad);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+details {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+
+summary:hover {
+  color: var(--ink);
+}
+
+label {
+  display: block;
+  margin: 8px 0 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+label.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='password'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: 12.5px/1.4 ui-monospace, monospace;
+}
+
+input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+
+.note {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+/* The field census: one line per field the page offered. Monospace because the lines are aligned facts,
+   and scrollable because a census is capped at 40 rows, not because 40 rows fit in a 344px popup. */
+#census {
+  margin-top: 8px;
+}
+
+.census {
+  max-height: 150px;
+  overflow-y: auto;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  font: 11.5px/1.5 ui-monospace, monospace;
+  white-space: pre;
+}
+
+.foot {
+  margin-top: 12px;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+/* Reduced motion: the countdown bar and the section borders carry the state, so nothing has to move for
+   the popup to be readable. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

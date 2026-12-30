@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fixture: shadow-nested-roots</title></head>
+<body>
+  <h1>Sign in</h1>
+  <div id="outer-host"></div>
+  <script>
+    var outer = document.getElementById('outer-host');
+    var outerRoot = outer.attachShadow({ mode: 'open' });
+    outerRoot.innerHTML = '<p>outside</p><div id="inner-host"></div>';
+    var inner = outerRoot.getElementById('inner-host');
+    var innerRoot = inner.attachShadow({ mode: 'open' });
+    innerRoot.innerHTML =
+      '<form method="post" action="#">' +
+      '<label>Username <input type="text" name="username" data-probe="username"></label>' +
+      '<label>Password <input type="password" name="password" data-probe="password"></label>' +
+      '<button type="submit">Sign in</button>' +
+      '</form>';
+  </script>
+</body></html>

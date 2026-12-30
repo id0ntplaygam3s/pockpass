@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fixture: no-login-page</title></head>
+<body>
+  <h1>A blog post</h1>
+  <p>Nothing on this page is a login form.</p>
+  <form method="get" action="#">
+    <input type="search" name="search" data-probe="search">
+    <button type="submit">Search</button>
+  </form>
+  <form method="post" action="#">
+    <label>Newsletter <input type="email" name="newsletter_email" data-probe="newsletter"></label>
+    <button type="submit">Subscribe</button>
+  </form>
+  <form method="post" action="#">
+    <label>Comment <textarea name="comment" rows="3" data-probe="comment"></textarea></label>
+    <button type="submit">Post</button>
+  </form>
+</body></html>

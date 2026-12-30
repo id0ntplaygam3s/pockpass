@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pockpass</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <!-- Run 15 §7: the popup had no path to the options page at all. The relay configuration lives on the
+           options page (that page is what the manifest declares as options_page, and what PROTOCOL.md 6.5/6.6
+           keep the relay settings on), but until now it was reachable only through chrome://extensions →
+           Details → Extension options. This is the obvious control the brief asks for: it opens that page and
+           nothing else. It is a quiet ghost button on purpose - *Start pairing* remains the one filled,
+           primary action in the popup, and a settings link must not out-shout the action the popup exists for.
+           The collapsed "Relay settings" panel at the bottom is left in place: removing it is a behaviour
+           change (the save-in-popup re-reads and the "Configure relay first" unlock are gated), not a look
+           change, and this run does not make behaviour changes it cannot re-measure in a browser. -->
+      <div class="title-row">
+        <h1>Pockpass</h1>
+        <button id="openSettings" type="button" class="ghost" title="Open relay settings in a new tab">Settings</button>
+      </div>
+      <p id="origin" class="origin">reading the page…</p>
+    </header>
+
+    <!-- Run 14: which of the four states this popup is in, spelled out. `popup.js` writes `body[data-phase]`
+         from the worker's snapshot phase and nothing else, so the strip cannot disagree with the pairing: it is
+         the same `show(section)` call that decides which section is on screen. -->
+    <ul id="phase" class="phase" aria-label="Pairing stage">
+      <li data-phase="idle">Ready</li>
+      <li data-phase="pairing">Pairing</li>
+      <li data-phase="offer">Offer</li>
+      <li data-phase="closed">Closed</li>
+    </ul>
+
+    <section id="permission" hidden>
+      <p id="permissionText">Pockpass has no permission to reach this site's relay yet.</p>
+      <button id="grant" type="button">Allow this site</button>
+    </section>
+
+    <section id="idle">
+      <p id="idleText">Start a pairing, then scan the code with the Pockpass app on your phone.</p>
+      <button id="start" type="button">Start pairing</button>
+    </section>
+
+    <section id="pairing" hidden>
+      <div id="qr" class="qr" aria-label="Pairing code"></div>
+      <!-- Run 14: the countdown is a bar as well as a sentence. Both are drawn from the worker's own
+           `expiryUnix` in the snapshot, which is the instant the pairing ends; nothing here is a local guess
+           about how long the phone has. The sentence stays, because a bar alone says how much is left and not
+           what runs out. -->
+      <div id="pairingTimer" class="timer" hidden>
+        <div class="timer-bar"><span id="pairingTimerBar"></span></div>
+        <p id="pairingTimerNote" class="note"></p>
+      </div>
+      <p id="pairingStatus" class="status">waiting for the phone…</p>
+      <!-- The same payload the QR encodes, selectable as text: the phone app has a paste box for exactly
+           this, for a screen that cannot be photographed (a locked laptop, a dim monitor, a broken
+           camera). Select it and copy; no clipboard permission is asked for. -->
+      <label id="qrTextLabel" class="qrtextlabel" for="qrText">Cannot scan the code? Copy this text into the phone app's paste box</label>
+      <textarea id="qrText" class="qrtext" rows="3" readonly spellcheck="false" tabindex="0"></textarea>
+      <button id="cancel" type="button">Cancel pairing</button>
+    </section>
+
+    <section id="offer" hidden>
+      <p class="offer">
+        A credential for <span id="offerOrigin" class="origin"></span> is ready, for
+        <span id="offerUser" class="mono"></span>.
+      </p>
+      <p id="fillState" class="status"></p>
+      <!-- The offer's own window, as a bar beside the sentence above. Same instant the sentence counts down
+           from (`fillOfferExpiresAtMs`), same caveat: the relay's row F can end the pairing first, and the
+           sentence says so. -->
+      <div id="offerTimer" class="timer" hidden>
+        <div class="timer-bar"><span id="offerTimerBar"></span></div>
+      </div>
+      <!-- What a refusal meant while the offer is still open. Before round 1.16 a refusal closed the pairing,
+           so the only place a refusal could be read was the `closed` section; an offer that survives one needs
+           to explain itself next to the buttons that can still be pressed. -->
+      <p id="offerRefusal" class="status" hidden></p>
+      <!-- What is about to be written, from the worker's own state: the narrowed username preview, and a
+           fixed-length mask for the password. The mask is not the password's length and the password is
+           never printed, in any form (9.2). *Reveal* asks the worker for the whole username, for 10 s only
+           (2.2: the extension shows you the username it filled). -->
+      <dl class="credential">
+        <dt>Username</dt>
+        <dd id="credUser" class="mono"></dd>
+        <dt>Password</dt>
+        <dd id="credPass" class="mono"></dd>
+      </dl>
+      <!-- Copying the password is the one control in this popup that hands the secret to something Pockpass does
+           not control: the browser's and the operating system's clipboard. Both buttons stay hidden unless the
+           setting is on in Relay Settings, where the warning has to be accepted before it can be switched on.
+           The value itself is never printed here: not its length, not a prefix, not a mask. *Clear clipboard*
+           is offered whenever the setting is on, not only after a copy made in this popup: this page is
+           destroyed when it closes, so a control that remembered only the current visit would hide the way out
+           of a clipboard filled earlier. The shell cannot take back what it put there; the honest control left
+           is one the person presses themselves. -->
+      <div class="row">
+        <button id="copyPassword" type="button" hidden>Copy password to clipboard</button>
+        <button id="clearClipboard" type="button" hidden>Clear clipboard</button>
+      </div>
+      <p id="copyNote" class="note" hidden></p>
+      <!-- Round 1.17: which fields on the paired page this pairing could write, and which one has been chosen.
+           The marks themselves are drawn inside the paired tab by this extension (`content/fill.js`
+           `placeBadges`); this popup only reports the counts the worker recorded from that pass, and *Mark the
+           fields* is a request for a fresh read of the page. Nothing here is a field name, a selector, or a
+           value: a mark says "password field 1 of 2", and pressing that mark on the page is what chooses it. -->
+      <p id="offerTargets" class="status" hidden></p>
+      <div class="row">
+        <button id="remark" type="button">Mark the fields</button>
+        <span id="remarkNote" class="note"></span>
+      </div>
+      <div class="row">
+        <button id="reveal" type="button">Reveal the username</button>
+        <span id="revealNote" class="note"></span>
+      </div>
+      <div class="row">
+        <button id="approve" type="button">Fill the form</button>
+        <button id="approveUser" type="button">Fill username only</button>
+        <button id="approvePassword" type="button">Fill password only</button>
+        <button id="deny" type="button">Do not fill</button>
+      </div>
+      <!-- A staged login (a username field, then a password field that only appears after the page's own
+           Next) needs both half buttons, and needs them twice: username half, page's Next, start again,
+           password half. The credential is spent by the write it performed, so the second half cannot be
+           filled from this pairing, and nothing here keeps it to make that possible. The two halves answer
+           differently, per 7.2: a username-only write is reported to the phone as fill_refused, because the
+           honest byte for "your password is not on that page yet" is the failure byte; a password-only write
+           is reported as success, because the secret is exactly what landed. -->
+      <p class="note">
+        Fill username only writes the account half and stops; the phone reads that as a refusal, because the
+        password never left the phone. Fill password only writes the secret half and stops; the phone reads
+        that as delivered. Use them on a staged login: account half, the page's own Next, start again, then
+        the password half on the same origin.
+      </p>
+    </section>
+
+    <section id="closed" hidden>
+      <p id="closedText" class="status"></p>
+      <details id="census" hidden>
+        <summary>Which fields this page offered</summary>
+        <p id="censusSummary" class="note"></p>
+        <pre id="censusRows" class="census"></pre>
+        <p id="censusStructure" class="note"></p>
+        <p id="censusWhy" class="note"></p>
+      </details>
+      <button id="again" type="button">Start again</button>
+    </section>
+
+    <!-- Run 15 §7: this block used to sit between the phase strip and the state sections, so in the pairing
+         state it pushed the QR below the fold at Chrome's 344x600 popup viewport (measured 2026-12-07:
+         QR top 729px against a 600px viewport - "easy to reach without scrolling" failed). It now sits
+         below the state sections: the state the popup is in - and the QR - comes first, and the settings
+         stay reachable by scrolling. Layout only: same ids, same handlers in popup.js, which reads every
+         element by id and never by position. -->
+    <section id="controls">
+      <label class="check">
+        <input id="autoFill" type="checkbox" />
+        Fill the page as soon as the credential arrives
+      </label>
+      <p id="autoFillNote" class="note"></p>
+      <!-- Round 1.16: the offer window is a user setting, so it is editable here as well as on the options
+           page. The note under it is the part that is easy to get wrong: this window is the extension's own
+           patience, and PROTOCOL.md 5.3.1 gives the relay its own copy with a 10 s default, so a 45 s offer on
+           a relay left at the default still ends at 10 s. Saying only "45 s" would be a promise the relay can
+           break. -->
+      <label for="offerSeconds">Offer window seconds (5–120)</label>
+      <input id="offerSeconds" type="number" min="5" max="120" step="1" />
+      <span id="offerWindowValue" class="mono"></span>
+      <p id="offerSecondsNote" class="note"></p>
+      <label class="check">
+        <input id="copyPasswordSetting" type="checkbox" />
+        Let the offer copy the password to the clipboard
+      </label>
+      <!-- Turning this on is the one setting in Pockpass that deliberately hands the secret to something the
+           shell cannot control, so the checkbox does not save itself: the warning appears first and the save
+           happens only when the button beside it is pressed. -->
+      <p id="copyWarning" class="note" hidden>
+        Copying the password puts it in your clipboard, which is outside Pockpass: other applications can read
+        that buffer, some clipboards sync between devices, and this extension cannot take the value back. It also
+        prints nothing about the value in this popup, and logs nothing about it. Nothing is ever copied unless
+        you press the copy button on an open offer. Press Confirm to save this setting, or leave it off.
+      </p>
+      <button id="copyConfirm" type="button" hidden>Confirm and save</button>
+      <p id="copySettingNote" class="note"></p>
+    </section>
+
+    <details id="settings">
+      <summary>Relay settings</summary>
+      <!-- Run 21: the popup closes the moment focus leaves it, so a value typed here and not saved dies
+           with the panel - which is exactly the situation of a person who pastes a relay URL, moves away
+           to copy the token, and comes back to empty fields with one clipboard slot. A draft cannot be
+           kept (that would hold a token outside an explicit save), so the panel says so before the value
+           is lost and points at the tab that keeps it. -->
+      <p id="settingsDraftNote" class="note">
+        Values typed here are kept only while this popup stays open: Chrome closes the popup the moment
+        you click away, and anything not saved by then is gone. To fill these fields across two
+        copy-pastes, use the Settings button - the Relay settings tab is a real page, so you can click
+        away to copy and come back with both values still in place.
+      </p>
+      <label for="relayUrl">Relay URL</label>
+      <input id="relayUrl" type="text" spellcheck="false" autocomplete="off" />
+      <label for="ttl">Session seconds (1–120)</label>
+      <input id="ttl" type="number" min="1" max="120" step="1" value="120" />
+      <label class="check"><input id="secure" type="checkbox" /> Require a TLS-fronted relay</label>
+      <label for="extToken">Session token (leave empty to keep the saved one)</label>
+      <input id="extToken" type="password" spellcheck="false" autocomplete="off" minlength="32" maxlength="256" />
+      <p class="note">
+        The token is the value 6.5 has you re-type on the phone: it must match the token the relay was
+        started with, and it is 32 to 256 printable characters. Pockpass never invents one for you, and
+        never shows or logs the one you saved.
+      </p>
+      <p class="note">
+        Turning TLS off is only valid for a relay on 127.0.0.1 or localhost (6.6). Pockpass refuses any
+        other unencrypted address.
+      </p>
+      <button id="save" type="button">Save</button>
+      <p id="settingsState" class="status"></p>
+    </details>
+
+    <p id="error" class="error" hidden></p>
+    <p class="foot">
+      One credential, one session, nothing stored. The phone approves the release; the fill never
+      submits the form.
+    </p>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pockpass — Relay Settings</title>
+    <!-- Run 14 (product polish): this page has the same palette and control weights as the popup and the phone
+         app, and the rules live in options.css next to this file. They cannot live here: the manifest's
+         extension-page CSP is `default-src 'self'; script-src 'self'; style-src 'self'`, and Chrome refuses an
+         inline style element (or a style attribute) under it. Measured at run 14 by reading the loaded page's
+         `document.styleSheets`: with the rules inline the page had 0 applied sheets and a transparent background,
+         so it looked exactly as it did before the redesign. A stylesheet the extension ships as its own file is
+         allowed by the same policy, and nothing on this page is fetched.
+
+         Run 16 (owner field feedback): the page is grouped into the sections a person reads it in - Connection
+         security, the saved relay it lists and can delete, Session settings, then the clipboard, token and
+         diagnostics - and the cleartext warning under the relay field is live per URL, not a fixed sentence.
+         Every control id, every label and every sentence below is unchanged from run 14/15: this is the shape
+         of the page, not its controls. The saved-relay entry and its delete button are rendered by options.js
+         from the worker's answer, never from what the page can guess. -->
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <h1>Pockpass Relay Settings</h1>
+    <p class="hint">
+      The relay is the one endpoint this extension talks to. It is saved in the extension's own storage
+      and it is shared with the popup: pairing is refused while no relay is saved here.
+    </p>
+
+    <section aria-labelledby="h-connection">
+      <h2 id="h-connection">Connection security</h2>
+
+      <label for="relayUrl">Relay URL</label>
+      <input id="relayUrl" type="text" spellcheck="false" autocomplete="off" placeholder="wss://relay.example.com:8443" />
+      <p class="note">
+        Use <code>wss://host:port</code> (or the equivalent <code>https://host:port</code>) for any real
+        relay. A plaintext relay is accepted only for 127.0.0.1 or localhost, and only when the
+        development option below is checked; the IPv6 loopback is not reachable from the extension.
+        No path, query, fragment or credentials (PROTOCOL.md 6.6).
+      </p>
+      <p id="relayState" class="status"></p>
+      <p id="cleartextWarning" class="status warn" hidden>
+        This relay URL is cleartext: the credential travels between the extension and the relay without
+        encryption. It is accepted only for a loopback host you are running yourself.
+      </p>
+
+      <label class="check spaced">
+        <input id="devLoopback" type="checkbox" /> Allow a plaintext relay on a loopback host (development only)
+      </label>
+      <p class="note">
+        Unchecked is the shipped behaviour: a relay that is not TLS is not reachable. Checked, this
+        extension will pair with a local relay you are running yourself, and nothing else accepts plaintext.
+      </p>
+    </section>
+
+    <section aria-labelledby="h-saved">
+      <h2 id="h-saved">Saved relay</h2>
+      <div id="savedRelayEntry" class="relay-entry" hidden>
+        <p class="relay-entry-line">
+          <code id="savedRelayUrl"></code>
+          <span id="savedRelayTransport" class="tag"></span>
+        </p>
+        <p id="savedRelayFacts" class="hint"></p>
+      </div>
+      <p id="noRelaySaved" class="hint" hidden>No relay saved. Pairing is refused until one is saved here.</p>
+      <button id="deleteRelay" type="button" hidden>Delete saved relay</button>
+      <p id="deleteState" class="status" hidden></p>
+    </section>
+
+    <section aria-labelledby="h-session">
+      <h2 id="h-session">Session settings</h2>
+
+      <label for="ttl">Session TTL (seconds)</label>
+      <input id="ttl" type="number" min="1" max="120" value="120" />
+
+      <label for="offerSeconds">Fill offer window (seconds)</label>
+      <input id="offerSeconds" type="number" min="5" max="120" value="45" />
+      <p class="note" id="offerSecondsNote">
+        How long an unclaimed credential stays fillable after the phone sends it (PROTOCOL.md 5.3.1 row F, 5-120
+        seconds), cut short if the pairing itself or the relay's ack window has less time left. The relay reports
+        its own copy of this deadline when a pairing starts and the countdown is cut to match it: run the relay
+        with <code>ACK_TIMEOUT_SECONDS</code> at least as large as this number for the full window. No frame
+        carries this value.
+      </p>
+    </section>
+
+    <section aria-labelledby="h-password">
+      <h2 id="h-password">Password clipboard, token and diagnostics</h2>
+
+      <label class="check">
+        <input id="copyPasswordToClipboard" type="checkbox" disabled /> Allow the popup to copy the password to the clipboard
+      </label>
+      <button id="copyToggle" type="button">Turn password copying on</button>
+      <p class="note">
+        <strong>This is the one setting in Pockpass that deliberately hands the password to something the shell
+        cannot control.</strong> Checking it puts the password in your system clipboard: other applications can read
+        that buffer, some clipboards are synced between devices, and Pockpass cannot take the value back afterwards.
+        What it does not do: it never copies by itself, it only makes a <em>Copy password</em> button appear on an
+        open offer, it writes nothing into the page, and nothing about the value is ever shown or logged (not its
+        length, not a prefix, not a mask). It is off in the shipped build.
+      </p>
+      <label class="check tight">
+        <input id="copyAck" type="checkbox" /> I have read the warning above and want this on
+      </label>
+      <p id="copyState" class="status"></p>
+
+      <label for="extToken">Relay token</label>
+      <input id="extToken" type="password" spellcheck="false" autocomplete="off" minlength="32" maxlength="256" placeholder="32+ chars — never shown or logged" />
+      <p class="note">
+        Leave blank to keep the token on file. This page never shows the token, only how long it is. It is
+        the value PROTOCOL.md 6.5 has you re-type on the phone.
+      </p>
+
+      <label class="check spaced">
+        <input id="verboseLogging" type="checkbox" /> Print diagnostics in the extension service worker's console
+      </label>
+      <p class="note">
+        This is what makes a refusal readable from outside the popup: with it on, the worker prints
+        <code>pockpass fill_census</code> and the other event lines (open chrome://extensions → this
+        extension → <em>service worker</em>). What it prints is counts, reason codes and rule names from a
+        fixed key whitelist - never a token, a key, a typed value or a credential.
+      </p>
+    </section>
+
+    <button id="testConnection" type="button">Test connection</button>
+    <p id="testStatus" class="status"></p>
+
+    <button id="save" type="button">Save settings</button>
+    <p id="saveStatus" class="status"></p>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

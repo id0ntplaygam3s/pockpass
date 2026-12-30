@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>fixture: vue-controlled</title>
+</head>
+<body>
+  <h1>Sign in</h1>
+  <div id="app">
+    <form method="post" action="#">
+      <label>Username <input type="text" name="username" data-probe="username" v-model="username"></label>
+      <label>Password <input type="password" name="password" data-probe="password" v-model="password"></label>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+  <!-- Vendored Vue 3.4 global production build (LICENSE in ../vendor/VUE-LICENSE), test-only directory. -->
+  <script src="../vendor/vue.global.prod.js"></script>
+  <script>
+    const app = Vue.createApp({
+      data() {
+        return { username: '', password: '' };
+      },
+      mounted() {
+        // mount() is synchronous for this shape; the flag says the v-model bindings are live.
+        window.__frameworkReady = true;
+      },
+    });
+    app.mount('#app');
+  </script>
+</body>
+</html>

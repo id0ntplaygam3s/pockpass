@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Pockpass",
+  "version": "0.2.3",
+  "description": "Receive one credential from the Pockpass phone app for the page you are on, through the Pockpass relay. Nothing is stored.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApZGnN01S7nDdWS/Z5tsoafofX4ilYlcHPDm4IYdN0+buYaNLgezPmV3RZhaiJGw6Gj1OBsA34f9geBIzZZlEwzPGyrl0D4B6idPvDdQ9zJqJQpf5Q3YTfvk7i1/Dvz1PVQkp8wGm12dsEbg7wroBqL8DXCxg8u8rkj1k7wfbTVsNXzOlZnGd0gWU8v8ggmL8ppCj0HlTCaAmzhTjasVeytIjf4uiDdnE979dEuovDwLkRdDLUUPe4JoA3t11EXJ8fIy0Y32R/BNiARlfAnmsfvoKqF95jjeU+Iba5XIihO+7JOQFZ65UIiddnQBFUv25K5X/YB9O9jmtRA2GQUajXwIDAQAB",
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Pockpass pairing"
+  },
+  "options_page": "options/options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*/*"
+  ],
+  "optional_host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

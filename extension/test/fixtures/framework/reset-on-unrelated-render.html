@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>fixture: reset-on-unrelated-render</title>
+</head>
+<body>
+  <!--
+    After a successful, verified fill, an UNRELATED state change re-renders the subtree with a
+    fresh key, which recreates the inputs and drops the values. The gate measures the fill (landed,
+    verified at write time) and then measures the reset as page behaviour: the value is expected
+    to be gone afterwards, and the report records that no fill engine can promise persistence
+    across arbitrary page rewrites. writeAndVerify's immediate-clearing detection is what stands
+    between this and a false success.
+  -->
+  <h1>Sign in</h1>
+  <div id="root"></div>
+  <!-- Vendored React 18 UMD production build (MIT banner intact), test-only directory. -->
+  <script src="../vendor/react.production.min.js"></script>
+  <script src="../vendor/react-dom.production.min.js"></script>
+  <script>
+    function LoginForm() {
+      const [username, setUsername] = React.useState('');
+      const [password, setPassword] = React.useState('');
+      return React.createElement(
+        'form',
+        { method: 'post', action: '#' },
+        React.createElement(
+          'label',
+          null,
+          'Username ',
+          React.createElement('input', {
+            type: 'text',
+            name: 'username',
+            'data-probe': 'username',
+            value: username,
+            onChange: (event) => setUsername(event.target.value),
+          }),
+        ),
+        React.createElement(
+          'label',
+          null,
+          'Password ',
+          React.createElement('input', {
+            type: 'password',
+            name: 'password',
+            'data-probe': 'password',
+            value: password,
+            onChange: (event) => setPassword(event.target.value),
+          }),
+        ),
+        React.createElement('button', { type: 'submit' }, 'Sign in'),
+      );
+    }
+    function App() {
+      const [unrelated, setUnrelated] = React.useState(0);
+      React.useEffect(() => {
+        window.__frameworkReady = true;
+      }, []);
+      return React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(
+          'button',
+          { type: 'button', id: 'unrelated-render', onClick: () => setUnrelated((n) => n + 1) },
+          'Re-render (unrelated)',
+        ),
+        // The fresh key on every unrelated change remounts the form: React unmounts the old
+        // inputs and mounts brand-new ones with empty state, and the filled values go with them.
+        React.createElement(LoginForm, { key: unrelated }),
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pockpass probe</title>
+    <link rel="stylesheet" href="probe.css" />
+  </head>
+  <body>
+    <h1>Pockpass probe</h1>
+    <p class="note">
+      A diagnostic page. It runs the shipped protocol modules inside this extension's own origin, with
+      throw-away keys, a made-up session id and a domain that does not exist. It opens no socket, reads
+      no storage, and prints no credential value. Open it from
+      <code>chrome-extension://&lt;id&gt;/probe/probe.html</code>.
+    </p>
+    <pre id="out">running…</pre>
+    <canvas id="canvas" width="1" height="1"></canvas>
+
+    <!-- The scanner is a UMD bundle, so it loads as a classic script and lands on self.jsQR. It is the
+         only vendored library this page uses, and nothing in the shipped extension imports it. -->
+    <script src="../vendor/jsqr/dist/jsQR.js"></script>
+    <script type="module" src="probe.js"></script>
+  </body>
+</html>
