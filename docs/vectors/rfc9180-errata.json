@@ -1,0 +1,357 @@
+{
+  "generated_by": "docs/vectors/rfc9180-errata.mjs",
+  "retrieved": "2026-11-30",
+  "source": {
+    "url": "https://www.rfc-editor.org/errata_search.php?rfc=9180&rec=50",
+    "sha256": "b4676f828846f5683c8a3a31e1a58f480fe63a0b83572f20e43cfac40888251c",
+    "bytes": 63100,
+    "published_as": "RFC Editor errata record for RFC 9180",
+    "retrieved_with": "curl -sSL -o docs/receipts/rfc9180/rfc9180-errata.html \"https://www.rfc-editor.org/errata_search.php?rfc=9180&rec=50\""
+  },
+  "rfc_text": {
+    "file": "docs/vectors/rfc9180-rfc-text.json",
+    "sha256": "f45a8b7c30231b26d668b1e8168074e5ab514b174d656b67e859895117f1f8f6"
+  },
+  "status_counts": {
+    "Verified": 6,
+    "Held for Document Update": 2
+  },
+  "declared_group_counts": {
+    "Verified": 6,
+    "Held for Document Update": 2
+  },
+  "errata": [
+    {
+      "id": "6941",
+      "status": "Verified",
+      "type": "Technical",
+      "section": "6.1",
+      "reported_by": "CJ",
+      "date_reported": "2022-04-21",
+      "verified_by": "Stanislav Smyshlyaev",
+      "date_verified": "2022-05-12",
+      "touches_appendix_a": false
+    },
+    {
+      "id": "7121",
+      "status": "Verified",
+      "type": "Technical",
+      "section": "Appendix A",
+      "reported_by": "Shane Lontis",
+      "date_reported": "2022-09-07",
+      "verified_by": "Nick Sullivan",
+      "date_verified": "2026-01-28",
+      "touches_appendix_a": true
+    },
+    {
+      "id": "7790",
+      "status": "Verified",
+      "type": "Technical",
+      "section": "9.1.2",
+      "reported_by": "Neil Madden",
+      "date_reported": "2024-01-30",
+      "verified_by": "Stanislav Smyshlyaev",
+      "date_verified": "2024-04-27",
+      "touches_appendix_a": false
+    },
+    {
+      "id": "7934",
+      "status": "Verified",
+      "type": "Technical",
+      "section": "5.1 and 7.2.1",
+      "reported_by": "Raul Siles",
+      "date_reported": "2024-05-12",
+      "verified_by": "Nick Sullivan",
+      "date_verified": "2025-01-18",
+      "touches_appendix_a": false
+    },
+    {
+      "id": "7937",
+      "status": "Verified",
+      "type": "Technical",
+      "section": "7.1.3",
+      "reported_by": "Raul Siles",
+      "date_reported": "2024-05-13",
+      "verified_by": "Nick Sullivan",
+      "date_verified": "2025-01-18",
+      "touches_appendix_a": false
+    },
+    {
+      "id": "7932",
+      "status": "Verified",
+      "type": "Editorial",
+      "section": "5.2",
+      "reported_by": "Raul Siles",
+      "date_reported": "2024-05-10",
+      "verified_by": "RFC Editor",
+      "date_verified": "2024-05-14",
+      "touches_appendix_a": false
+    },
+    {
+      "id": "7251",
+      "status": "Held for Document Update",
+      "type": "Technical",
+      "section": "7.2.1",
+      "reported_by": "Stephen Farrell",
+      "date_reported": "2022-11-15",
+      "verified_by": "Nick Sullivan",
+      "date_verified": "2025-01-18",
+      "touches_appendix_a": false
+    },
+    {
+      "id": "7933",
+      "status": "Held for Document Update",
+      "type": "Technical",
+      "section": "5.1",
+      "reported_by": "Raul Siles",
+      "date_reported": "2024-05-12",
+      "verified_by": "Nick Sullivan",
+      "date_verified": "2025-01-18",
+      "touches_appendix_a": false
+    }
+  ],
+  "appendix_a": {
+    "erratum_id": "7121",
+    "status": "Verified",
+    "date_verified": "2026-01-28",
+    "note": "The published Appendix A private keys are the derived scalars, not SerializePrivateKey() output. Erratum 7121 replaces each X25519 skXm with the RFC 7748 clamped form. The set of subsections it covers equals the set of Appendix A groups whose heading names DHKEM(X25519, ...), and every correction equals clamping recomputed here. No P-256 or P-521 key is touched.",
+    "subsections": 12,
+    "values": 30,
+    "x25519_subsections_in_the_rfc": 12,
+    "clamp_recomputations": [
+      {
+        "section": "A.1.1",
+        "key": "skEm",
+        "published": "52c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f736",
+        "corrected_by_erratum": "50c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f776",
+        "recomputed_by_clamping": "50c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f776"
+      },
+      {
+        "section": "A.1.1",
+        "key": "skRm",
+        "published": "4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8",
+        "corrected_by_erratum": "4012c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8a48",
+        "recomputed_by_clamping": "4012c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8a48"
+      },
+      {
+        "section": "A.1.2",
+        "key": "skEm",
+        "published": "463426a9ffb42bb17dbe6044b9abd1d4e4d95f9041cef0e99d7824eef2b6f588",
+        "corrected_by_erratum": "403426a9ffb42bb17dbe6044b9abd1d4e4d95f9041cef0e99d7824eef2b6f548",
+        "recomputed_by_clamping": "403426a9ffb42bb17dbe6044b9abd1d4e4d95f9041cef0e99d7824eef2b6f548"
+      },
+      {
+        "section": "A.1.2",
+        "key": "skRm",
+        "published": "c5eb01eb457fe6c6f57577c5413b931550a162c71a03ac8d196babbd4e5ce0fd",
+        "corrected_by_erratum": "c0eb01eb457fe6c6f57577c5413b931550a162c71a03ac8d196babbd4e5ce07d",
+        "recomputed_by_clamping": "c0eb01eb457fe6c6f57577c5413b931550a162c71a03ac8d196babbd4e5ce07d"
+      },
+      {
+        "section": "A.1.3",
+        "key": "skEm",
+        "published": "ff4442ef24fbc3c1ff86375b0be1e77e88a0de1e79b30896d73411c5ff4c3518",
+        "corrected_by_erratum": "f84442ef24fbc3c1ff86375b0be1e77e88a0de1e79b30896d73411c5ff4c3558",
+        "recomputed_by_clamping": "f84442ef24fbc3c1ff86375b0be1e77e88a0de1e79b30896d73411c5ff4c3558"
+      },
+      {
+        "section": "A.1.3",
+        "key": "skRm",
+        "published": "fdea67cf831f1ca98d8e27b1f6abeb5b7745e9d35348b80fa407ff6958f9137e",
+        "corrected_by_erratum": "f8ea67cf831f1ca98d8e27b1f6abeb5b7745e9d35348b80fa407ff6958f9137e",
+        "recomputed_by_clamping": "f8ea67cf831f1ca98d8e27b1f6abeb5b7745e9d35348b80fa407ff6958f9137e"
+      },
+      {
+        "section": "A.1.3",
+        "key": "skSm",
+        "published": "dc4a146313cce60a278a5323d321f051c5707e9c45ba21a3479fecdf76fc69dd",
+        "corrected_by_erratum": "d84a146313cce60a278a5323d321f051c5707e9c45ba21a3479fecdf76fc695d",
+        "recomputed_by_clamping": "d84a146313cce60a278a5323d321f051c5707e9c45ba21a3479fecdf76fc695d"
+      },
+      {
+        "section": "A.1.4",
+        "key": "skEm",
+        "published": "14de82a5897b613616a00c39b87429df35bc2b426bcfd73febcb45e903490768",
+        "corrected_by_erratum": "10de82a5897b613616a00c39b87429df35bc2b426bcfd73febcb45e903490768",
+        "recomputed_by_clamping": "10de82a5897b613616a00c39b87429df35bc2b426bcfd73febcb45e903490768"
+      },
+      {
+        "section": "A.1.4",
+        "key": "skRm",
+        "published": "cb29a95649dc5656c2d054c1aa0d3df0493155e9d5da6d7e344ed8b6a64a9423",
+        "corrected_by_erratum": "c829a95649dc5656c2d054c1aa0d3df0493155e9d5da6d7e344ed8b6a64a9463",
+        "recomputed_by_clamping": "c829a95649dc5656c2d054c1aa0d3df0493155e9d5da6d7e344ed8b6a64a9463"
+      },
+      {
+        "section": "A.1.4",
+        "key": "skSm",
+        "published": "fc1c87d2f3832adb178b431fce2ac77c7ca2fd680f3406c77b5ecdf818b119f4",
+        "corrected_by_erratum": "f81c87d2f3832adb178b431fce2ac77c7ca2fd680f3406c77b5ecdf818b11974",
+        "recomputed_by_clamping": "f81c87d2f3832adb178b431fce2ac77c7ca2fd680f3406c77b5ecdf818b11974"
+      },
+      {
+        "section": "A.2.1",
+        "key": "skEm",
+        "published": "f4ec9b33b792c372c1d2c2063507b684ef925b8c75a42dbcbf57d63ccd381600",
+        "corrected_by_erratum": "f0ec9b33b792c372c1d2c2063507b684ef925b8c75a42dbcbf57d63ccd381640",
+        "recomputed_by_clamping": "f0ec9b33b792c372c1d2c2063507b684ef925b8c75a42dbcbf57d63ccd381640"
+      },
+      {
+        "section": "A.2.1",
+        "key": "skRm",
+        "published": "8057991eef8f1f1af18f4a9491d16a1ce333f695d4db8e38da75975c4478e0fb",
+        "corrected_by_erratum": "8057991eef8f1f1af18f4a9491d16a1ce333f695d4db8e38da75975c4478e07b",
+        "recomputed_by_clamping": "8057991eef8f1f1af18f4a9491d16a1ce333f695d4db8e38da75975c4478e07b"
+      },
+      {
+        "section": "A.2.2",
+        "key": "skEm",
+        "published": "0c35fdf49df7aa01cd330049332c40411ebba36e0c718ebc3edf5845795f6321",
+        "corrected_by_erratum": "0835fdf49df7aa01cd330049332c40411ebba36e0c718ebc3edf5845795f6361",
+        "recomputed_by_clamping": "0835fdf49df7aa01cd330049332c40411ebba36e0c718ebc3edf5845795f6361"
+      },
+      {
+        "section": "A.2.2",
+        "key": "skRm",
+        "published": "77d114e0212be51cb1d76fa99dd41cfd4d0166b08caa09074430a6c59ef17879",
+        "corrected_by_erratum": "70d114e0212be51cb1d76fa99dd41cfd4d0166b08caa09074430a6c59ef17879",
+        "recomputed_by_clamping": "70d114e0212be51cb1d76fa99dd41cfd4d0166b08caa09074430a6c59ef17879"
+      },
+      {
+        "section": "A.2.3",
+        "key": "skEm",
+        "published": "c94619e1af28971c8fa7957192b7e62a71ca2dcdde0a7cc4a8a9e741d600ab13",
+        "corrected_by_erratum": "c84619e1af28971c8fa7957192b7e62a71ca2dcdde0a7cc4a8a9e741d600ab53",
+        "recomputed_by_clamping": "c84619e1af28971c8fa7957192b7e62a71ca2dcdde0a7cc4a8a9e741d600ab53"
+      },
+      {
+        "section": "A.2.3",
+        "key": "skRm",
+        "published": "3ca22a6d1cda1bb9480949ec5329d3bf0b080ca4c45879c95eddb55c70b80b82",
+        "corrected_by_erratum": "38a22a6d1cda1bb9480949ec5329d3bf0b080ca4c45879c95eddb55c70b80b42",
+        "recomputed_by_clamping": "38a22a6d1cda1bb9480949ec5329d3bf0b080ca4c45879c95eddb55c70b80b42"
+      },
+      {
+        "section": "A.2.3",
+        "key": "skSm",
+        "published": "2def0cb58ffcf83d1062dd085c8aceca7f4c0c3fd05912d847b61f3e54121f05",
+        "corrected_by_erratum": "28ef0cb58ffcf83d1062dd085c8aceca7f4c0c3fd05912d847b61f3e54121f45",
+        "recomputed_by_clamping": "28ef0cb58ffcf83d1062dd085c8aceca7f4c0c3fd05912d847b61f3e54121f45"
+      },
+      {
+        "section": "A.2.4",
+        "key": "skEm",
+        "published": "5e6dd73e82b856339572b7245d3cbb073a7561c0bee52873490e305cbb710410",
+        "corrected_by_erratum": "586dd73e82b856339572b7245d3cbb073a7561c0bee52873490e305cbb710450",
+        "recomputed_by_clamping": "586dd73e82b856339572b7245d3cbb073a7561c0bee52873490e305cbb710450"
+      },
+      {
+        "section": "A.2.4",
+        "key": "skRm",
+        "published": "7b36a42822e75bf3362dfabbe474b3016236408becb83b859a6909e22803cb0c",
+        "corrected_by_erratum": "7836a42822e75bf3362dfabbe474b3016236408becb83b859a6909e22803cb4c",
+        "recomputed_by_clamping": "7836a42822e75bf3362dfabbe474b3016236408becb83b859a6909e22803cb4c"
+      },
+      {
+        "section": "A.2.4",
+        "key": "skSm",
+        "published": "90761c5b0a7ef0985ed66687ad708b921d9803d51637c8d1cb72d03ed0f64418",
+        "corrected_by_erratum": "90761c5b0a7ef0985ed66687ad708b921d9803d51637c8d1cb72d03ed0f64458",
+        "recomputed_by_clamping": "90761c5b0a7ef0985ed66687ad708b921d9803d51637c8d1cb72d03ed0f64458"
+      },
+      {
+        "section": "A.7.1",
+        "key": "skEm",
+        "published": "095182b502f1f91f63ba584c7c3ec473d617b8b4c2cec3fad5af7fa6748165ed",
+        "corrected_by_erratum": "085182b502f1f91f63ba584c7c3ec473d617b8b4c2cec3fad5af7fa67481656d",
+        "recomputed_by_clamping": "085182b502f1f91f63ba584c7c3ec473d617b8b4c2cec3fad5af7fa67481656d"
+      },
+      {
+        "section": "A.7.1",
+        "key": "skRm",
+        "published": "33d196c830a12f9ac65d6e565a590d80f04ee9b19c83c87f2c170d972a812848",
+        "corrected_by_erratum": "30d196c830a12f9ac65d6e565a590d80f04ee9b19c83c87f2c170d972a812848",
+        "recomputed_by_clamping": "30d196c830a12f9ac65d6e565a590d80f04ee9b19c83c87f2c170d972a812848"
+      },
+      {
+        "section": "A.7.2",
+        "key": "skEm",
+        "published": "1d72396121a6a826549776ef1a9d2f3a2907fc6a38902fa4e401afdb0392e627",
+        "corrected_by_erratum": "1872396121a6a826549776ef1a9d2f3a2907fc6a38902fa4e401afdb0392e667",
+        "recomputed_by_clamping": "1872396121a6a826549776ef1a9d2f3a2907fc6a38902fa4e401afdb0392e667"
+      },
+      {
+        "section": "A.7.2",
+        "key": "skRm",
+        "published": "98f304d4ecb312689690b113973c61ffe0aa7c13f2fbe365e48f3ed09e5a6a0c",
+        "corrected_by_erratum": "98f304d4ecb312689690b113973c61ffe0aa7c13f2fbe365e48f3ed09e5a6a4c",
+        "recomputed_by_clamping": "98f304d4ecb312689690b113973c61ffe0aa7c13f2fbe365e48f3ed09e5a6a4c"
+      },
+      {
+        "section": "A.7.3",
+        "key": "skEm",
+        "published": "83d3f217071bbf600ba6f081f6e4005d27b97c8001f55cb5ff6ea3bbea1d9295",
+        "corrected_by_erratum": "80d3f217071bbf600ba6f081f6e4005d27b97c8001f55cb5ff6ea3bbea1d9255",
+        "recomputed_by_clamping": "80d3f217071bbf600ba6f081f6e4005d27b97c8001f55cb5ff6ea3bbea1d9255"
+      },
+      {
+        "section": "A.7.3",
+        "key": "skRm",
+        "published": "ed88cda0e91ca5da64b6ad7fc34a10f096fa92f0b9ceff9d2c55124304ed8b4a",
+        "corrected_by_erratum": "e888cda0e91ca5da64b6ad7fc34a10f096fa92f0b9ceff9d2c55124304ed8b4a",
+        "recomputed_by_clamping": "e888cda0e91ca5da64b6ad7fc34a10f096fa92f0b9ceff9d2c55124304ed8b4a"
+      },
+      {
+        "section": "A.7.3",
+        "key": "skSm",
+        "published": "c85f136e06d72d28314f0e34b10aadc8d297e9d71d45a5662c2b7c3b9f9f9405",
+        "corrected_by_erratum": "c85f136e06d72d28314f0e34b10aadc8d297e9d71d45a5662c2b7c3b9f9f9445",
+        "recomputed_by_clamping": "c85f136e06d72d28314f0e34b10aadc8d297e9d71d45a5662c2b7c3b9f9f9445"
+      },
+      {
+        "section": "A.7.4",
+        "key": "skEm",
+        "published": "a2b43f5c67d0d560ee04de0122c765ea5165e328410844db97f74595761bbb81",
+        "corrected_by_erratum": "a0b43f5c67d0d560ee04de0122c765ea5165e328410844db97f74595761bbb41",
+        "recomputed_by_clamping": "a0b43f5c67d0d560ee04de0122c765ea5165e328410844db97f74595761bbb41"
+      },
+      {
+        "section": "A.7.4",
+        "key": "skRm",
+        "published": "c4962a7f97d773a47bdf40db4b01dc6a56797c9e0deaab45f4ea3aa9b1d72904",
+        "corrected_by_erratum": "c0962a7f97d773a47bdf40db4b01dc6a56797c9e0deaab45f4ea3aa9b1d72944",
+        "recomputed_by_clamping": "c0962a7f97d773a47bdf40db4b01dc6a56797c9e0deaab45f4ea3aa9b1d72944"
+      },
+      {
+        "section": "A.7.4",
+        "key": "skSm",
+        "published": "6175b2830c5743dff5b7568a7e20edb1fe477fb0487ca21d6433365be90234d0",
+        "corrected_by_erratum": "6075b2830c5743dff5b7568a7e20edb1fe477fb0487ca21d6433365be9023450",
+        "recomputed_by_clamping": "6075b2830c5743dff5b7568a7e20edb1fe477fb0487ca21d6433365be9023450"
+      }
+    ]
+  },
+  "anchor_vector_invariance": {
+    "note": "measured with node:crypto X25519: the published and the erratum-corrected private scalars produce the same public key, so the erratum cannot change what either implementation computes",
+    "cases": [
+      {
+        "key": "skEm",
+        "published_scalar": "52c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f736",
+        "erratum_corrected_scalar": "50c4a758a802cd8b936eceea314432798d5baf2d7e9235dc084ab1b9cfa2f776",
+        "public_key_from_published": "37fda3567bdbd628e88668c3c8d7e97d1d1253b6d4ea6d44c150f741f1bf4431",
+        "public_key_from_corrected": "37fda3567bdbd628e88668c3c8d7e97d1d1253b6d4ea6d44c150f741f1bf4431",
+        "published_public_key": "37fda3567bdbd628e88668c3c8d7e97d1d1253b6d4ea6d44c150f741f1bf4431",
+        "public_keys_identical": true
+      },
+      {
+        "key": "skRm",
+        "published_scalar": "4612c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8ac8",
+        "erratum_corrected_scalar": "4012c550263fc8ad58375df3f557aac531d26850903e55a9f23f21d8534e8a48",
+        "public_key_from_published": "3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d",
+        "public_key_from_corrected": "3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d",
+        "published_public_key": "3948cfe0ad1ddb695d780e59077195da6c56506b027329794ab02bca80815c4d",
+        "public_keys_identical": true
+      }
+    ]
+  }
+}

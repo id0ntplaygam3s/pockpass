@@ -1,0 +1,1243 @@
+{
+  "generated_by": "docs/vectors/gen-origins.mjs",
+  "protocol_version": "3.3.0-draft",
+  "purpose": "Shared origin-canonicalisation corpus for PROTOCOL.md 7.4. Every accepted case is an input where the WHATWG URL parser used by the TypeScript extension and java.net.URI plus the shared label grammar used by the Kotlin app produce the same origin byte-for-byte; every expect_reject case is rejected by both stacks. Host labels are decided by the shared grammar in docs/vectors/punycode.mjs and docs/vectors/jvm/OriginCanonicalise.java over the pinned table docs/vectors/unicode-label-classes.tsv, so no input is rejected merely because it appears in a list. Regenerate with: node docs/vectors/gen-origins.mjs --jvm-docker",
+  "stacks": {
+    "typescript": "WHATWG URL parser + the shared label grammar (reference: docs/vectors/check-origins.mjs, docs/vectors/punycode.mjs)",
+    "kotlin": "java.net.URI + the shared label grammar (reference: docs/vectors/jvm/OriginCanonicalise.java)"
+  },
+  "summary": {
+    "candidates": 143,
+    "accepted_cases": 90,
+    "reject_cases": 98,
+    "stack_disagreements": 0
+  },
+  "cases": [
+    {
+      "input": "https://Bank.EXAMPLE.COM:443/",
+      "allow_http": false,
+      "expect": "https://bank.example.com",
+      "note": "uppercase host, default port stripped"
+    },
+    {
+      "input": "https://Bank.EXAMPLE.COM:443/",
+      "allow_http": true,
+      "expect": "https://bank.example.com",
+      "note": "uppercase host, default port stripped"
+    },
+    {
+      "input": "https://www.example.com/path?query=1",
+      "allow_http": false,
+      "expect": "https://www.example.com",
+      "note": "path and query stripped"
+    },
+    {
+      "input": "https://www.example.com/path?query=1",
+      "allow_http": true,
+      "expect": "https://www.example.com",
+      "note": "path and query stripped"
+    },
+    {
+      "input": "https://example.com:8443",
+      "allow_http": false,
+      "expect": "https://example.com:8443",
+      "note": "non-default port preserved"
+    },
+    {
+      "input": "https://example.com:8443",
+      "allow_http": true,
+      "expect": "https://example.com:8443",
+      "note": "non-default port preserved"
+    },
+    {
+      "input": "https://example.com:8443/path#frag",
+      "allow_http": false,
+      "expect": "https://example.com:8443",
+      "note": "port kept, path and fragment stripped"
+    },
+    {
+      "input": "https://example.com:8443/path#frag",
+      "allow_http": true,
+      "expect": "https://example.com:8443",
+      "note": "port kept, path and fragment stripped"
+    },
+    {
+      "input": "https://example.com:80",
+      "allow_http": false,
+      "expect": "https://example.com:80",
+      "note": "80 is not the https default, so it is preserved"
+    },
+    {
+      "input": "https://example.com:80",
+      "allow_http": true,
+      "expect": "https://example.com:80",
+      "note": "80 is not the https default, so it is preserved"
+    },
+    {
+      "input": "HTTPS://EXAMPLE.COM/",
+      "allow_http": false,
+      "expect": "https://example.com",
+      "note": "uppercase scheme lowercased"
+    },
+    {
+      "input": "HTTPS://EXAMPLE.COM/",
+      "allow_http": true,
+      "expect": "https://example.com",
+      "note": "uppercase scheme lowercased"
+    },
+    {
+      "input": "https://EXAMPLE.com",
+      "allow_http": false,
+      "expect": "https://example.com",
+      "note": "host lowercased"
+    },
+    {
+      "input": "https://EXAMPLE.com",
+      "allow_http": true,
+      "expect": "https://example.com",
+      "note": "host lowercased"
+    },
+    {
+      "input": "https://sub.example.com:8443",
+      "allow_http": false,
+      "expect": "https://sub.example.com:8443",
+      "note": "subdomain kept"
+    },
+    {
+      "input": "https://sub.example.com:8443",
+      "allow_http": true,
+      "expect": "https://sub.example.com:8443",
+      "note": "subdomain kept"
+    },
+    {
+      "input": "https://1.2.3.4:8443/",
+      "allow_http": false,
+      "expect": "https://1.2.3.4:8443",
+      "note": "canonical dotted-quad IPv4, non-default port"
+    },
+    {
+      "input": "https://1.2.3.4:8443/",
+      "allow_http": true,
+      "expect": "https://1.2.3.4:8443",
+      "note": "canonical dotted-quad IPv4, non-default port"
+    },
+    {
+      "input": "https://[::1]:8443",
+      "allow_http": false,
+      "expect": "https://[::1]:8443",
+      "note": "IPv6 loopback, non-default port"
+    },
+    {
+      "input": "https://[::1]:8443",
+      "allow_http": true,
+      "expect": "https://[::1]:8443",
+      "note": "IPv6 loopback, non-default port"
+    },
+    {
+      "input": "https://[::1]:443/",
+      "allow_http": false,
+      "expect": "https://[::1]",
+      "note": "IPv6 loopback, default port stripped"
+    },
+    {
+      "input": "https://[::1]:443/",
+      "allow_http": true,
+      "expect": "https://[::1]",
+      "note": "IPv6 loopback, default port stripped"
+    },
+    {
+      "input": "https://[2001:DB8::1]:8443",
+      "allow_http": false,
+      "expect": "https://[2001:db8::1]:8443",
+      "note": "IPv6 uppercase hex lowercased"
+    },
+    {
+      "input": "https://[2001:DB8::1]:8443",
+      "allow_http": true,
+      "expect": "https://[2001:db8::1]:8443",
+      "note": "IPv6 uppercase hex lowercased"
+    },
+    {
+      "input": "https://[2001:0db8:0000:0000:0000:0000:0000:0001]/",
+      "allow_http": false,
+      "expect": "https://[2001:db8::1]",
+      "note": "uncompressed IPv6 canonicalised to the RFC 5952 text"
+    },
+    {
+      "input": "https://[2001:0db8:0000:0000:0000:0000:0000:0001]/",
+      "allow_http": true,
+      "expect": "https://[2001:db8::1]",
+      "note": "uncompressed IPv6 canonicalised to the RFC 5952 text"
+    },
+    {
+      "input": "https://xn--mnchen-3ya.example",
+      "allow_http": false,
+      "expect": "https://xn--mnchen-3ya.example",
+      "note": "already punycoded IDN"
+    },
+    {
+      "input": "https://xn--mnchen-3ya.example",
+      "allow_http": true,
+      "expect": "https://xn--mnchen-3ya.example",
+      "note": "already punycoded IDN"
+    },
+    {
+      "input": "https://xn--mnchen-3ya.example:8443/x",
+      "allow_http": false,
+      "expect": "https://xn--mnchen-3ya.example:8443",
+      "note": "punycoded IDN plus non-default port"
+    },
+    {
+      "input": "https://xn--mnchen-3ya.example:8443/x",
+      "allow_http": true,
+      "expect": "https://xn--mnchen-3ya.example:8443",
+      "note": "punycoded IDN plus non-default port"
+    },
+    {
+      "input": "https://xn--fiqs8s.xn--fiqs8s.example",
+      "allow_http": false,
+      "expect": "https://xn--fiqs8s.xn--fiqs8s.example",
+      "note": "two punycoded labels"
+    },
+    {
+      "input": "https://xn--fiqs8s.xn--fiqs8s.example",
+      "allow_http": true,
+      "expect": "https://xn--fiqs8s.xn--fiqs8s.example",
+      "note": "two punycoded labels"
+    },
+    {
+      "input": "https://xn--a-ecaa.example",
+      "allow_http": false,
+      "expect": "https://xn--a-ecaa.example",
+      "note": "punycoded label that is longer after decoding"
+    },
+    {
+      "input": "https://xn--a-ecaa.example",
+      "allow_http": true,
+      "expect": "https://xn--a-ecaa.example",
+      "note": "punycoded label that is longer after decoding"
+    },
+    {
+      "input": "https://user:pass@secret.example.com/path",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=userinfo http=userinfo; kotlin: https=userinfo http=userinfo)",
+      "note": "userinfo never survives"
+    },
+    {
+      "input": "https://user@secret.example.com/path",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=userinfo http=userinfo; kotlin: https=userinfo http=userinfo)",
+      "note": "userinfo without password"
+    },
+    {
+      "input": "https://example.com./",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "root label removed by both stacks"
+    },
+    {
+      "input": "https://sub.example.com./",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "root label removed, subdomain kept"
+    },
+    {
+      "input": "https://example.com../",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "empty label before the root label, which is invalid for both stacks"
+    },
+    {
+      "input": "https://example.com:8443./",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=bad_port http=bad_port)",
+      "note": "root label with a non-default port"
+    },
+    {
+      "input": "https://example",
+      "allow_http": false,
+      "expect": "https://example",
+      "note": "single label host"
+    },
+    {
+      "input": "https://example",
+      "allow_http": true,
+      "expect": "https://example",
+      "note": "single label host"
+    },
+    {
+      "input": "https://example.",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "bare root label only"
+    },
+    {
+      "input": "https://.example.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=empty_label http=empty_label; kotlin: https=empty_label http=empty_label)",
+      "note": "leading empty label"
+    },
+    {
+      "input": "https://-example.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=bad_label http=bad_label; kotlin: https=bad_label http=bad_label)",
+      "note": "label starts with a hyphen"
+    },
+    {
+      "input": "https://example-.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=bad_label http=bad_label; kotlin: https=bad_label http=bad_label)",
+      "note": "label ends with a hyphen"
+    },
+    {
+      "input": "https://exa--mple.com/",
+      "allow_http": false,
+      "expect": "https://exa--mple.com",
+      "note": "hyphens in the fourth and fifth position, which the IDNA2008 hyphen rule allows"
+    },
+    {
+      "input": "https://exa--mple.com/",
+      "allow_http": true,
+      "expect": "https://exa--mple.com",
+      "note": "hyphens in the fourth and fifth position, which the IDNA2008 hyphen rule allows"
+    },
+    {
+      "input": "https://exämple.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "label with a non-ASCII character"
+    },
+    {
+      "input": "https://192.168.1.1:8443/",
+      "allow_http": false,
+      "expect": "https://192.168.1.1:8443",
+      "note": "private IPv4 literal"
+    },
+    {
+      "input": "https://192.168.1.1:8443/",
+      "allow_http": true,
+      "expect": "https://192.168.1.1:8443",
+      "note": "private IPv4 literal"
+    },
+    {
+      "input": "https://203.0.113.7/",
+      "allow_http": false,
+      "expect": "https://203.0.113.7",
+      "note": "documentation IPv4 literal (RFC 5737)"
+    },
+    {
+      "input": "https://203.0.113.7/",
+      "allow_http": true,
+      "expect": "https://203.0.113.7",
+      "note": "documentation IPv4 literal (RFC 5737)"
+    },
+    {
+      "input": "https://127.0.0.1:8443/",
+      "allow_http": false,
+      "expect": "https://127.0.0.1:8443",
+      "note": "IPv4 loopback"
+    },
+    {
+      "input": "https://127.0.0.1:8443/",
+      "allow_http": true,
+      "expect": "https://127.0.0.1:8443",
+      "note": "IPv4 loopback"
+    },
+    {
+      "input": "https://[2001:db8:0:0:0:0:0:1]/",
+      "allow_http": false,
+      "expect": "https://[2001:db8::1]",
+      "note": "zeros written out, RFC 5952 collapses them"
+    },
+    {
+      "input": "https://[2001:db8:0:0:0:0:0:1]/",
+      "allow_http": true,
+      "expect": "https://[2001:db8::1]",
+      "note": "zeros written out, RFC 5952 collapses them"
+    },
+    {
+      "input": "https://[2001:0db8::1]:8443/",
+      "allow_http": false,
+      "expect": "https://[2001:db8::1]:8443",
+      "note": "compressed IPv6 with a non-default port"
+    },
+    {
+      "input": "https://[2001:0db8::1]:8443/",
+      "allow_http": true,
+      "expect": "https://[2001:db8::1]:8443",
+      "note": "compressed IPv6 with a non-default port"
+    },
+    {
+      "input": "https://[2001:db8::]:8443/",
+      "allow_http": false,
+      "expect": "https://[2001:db8::]:8443",
+      "note": "network address with a trailing group"
+    },
+    {
+      "input": "https://[2001:db8::]:8443/",
+      "allow_http": true,
+      "expect": "https://[2001:db8::]:8443",
+      "note": "network address with a trailing group"
+    },
+    {
+      "input": "https://[::]:8443/",
+      "allow_http": false,
+      "expect": "https://[::]:8443",
+      "note": "all-zeros IPv6 address"
+    },
+    {
+      "input": "https://[::]:8443/",
+      "allow_http": true,
+      "expect": "https://[::]:8443",
+      "note": "all-zeros IPv6 address"
+    },
+    {
+      "input": "https://[fe80::1%25eth0]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=percent_in_authority http=percent_in_authority)",
+      "note": "zone identifier, which is percent-encoded in a URL and rejected"
+    },
+    {
+      "input": "https://[fe80::1%eth0]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=percent_in_authority http=percent_in_authority)",
+      "note": "raw zone identifier, rejected"
+    },
+    {
+      "input": "https://[1:2:3:4:5:6:7:8:9]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "too many groups, rejected"
+    },
+    {
+      "input": "https://[1:2:3:4:5:6:7]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "too few groups and not a valid compressed form"
+    },
+    {
+      "input": "https://[::1.2.3.4]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=ipv6_embedded_ipv4 http=ipv6_embedded_ipv4; kotlin: https=ipv6_not_canonical http=ipv6_not_canonical)",
+      "note": "IPv4-embedded IPv6, which the two stacks print differently"
+    },
+    {
+      "input": "https://[2001:db8::1%25]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=percent_in_authority http=percent_in_authority)",
+      "note": "percent sign at the end of the address"
+    },
+    {
+      "input": "https://[2001:db8::1]]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "extra closing bracket"
+    },
+    {
+      "input": "https://EXAMPLE.COM./",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "uppercase host with a root label"
+    },
+    {
+      "input": "https://bank.example.com./",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "multi-label host with a root label"
+    },
+    {
+      "input": "https://xn--mnchen-3ya.example./",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "punycoded label with a root label"
+    },
+    {
+      "input": "https://1.2.3.4./",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "IPv4 literal with a trailing dot"
+    },
+    {
+      "input": "https://[::1]./8443",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "IPv6 literal followed by a dot"
+    },
+    {
+      "input": "https://example..com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=empty_label http=empty_label; kotlin: https=empty_label http=empty_label)",
+      "note": "empty label in the middle"
+    },
+    {
+      "input": "https://example.com..:8443/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "two root labels with a port"
+    },
+    {
+      "input": "http://example.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=insecure_scheme http=\"http://example.com\"; kotlin: https=insecure_scheme http=\"http://example.com\")",
+      "note": "plaintext scheme, rejected by default"
+    },
+    {
+      "input": "http://example.com:8080/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=insecure_scheme http=\"http://example.com:8080\"; kotlin: https=insecure_scheme http=\"http://example.com:8080\")",
+      "note": "plaintext scheme with a port"
+    },
+    {
+      "input": "https://example.com:0/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=port_out_of_range http=port_out_of_range; kotlin: https=port_out_of_range http=port_out_of_range)",
+      "note": "port zero"
+    },
+    {
+      "input": "https://example.com:65536/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=port_out_of_range http=port_out_of_range)",
+      "note": "port above the 16-bit range"
+    },
+    {
+      "input": "https://example.com:99999/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=port_out_of_range http=port_out_of_range)",
+      "note": "port far above the 16-bit range"
+    },
+    {
+      "input": "https://example.com:/x",
+      "allow_http": false,
+      "expect": "https://example.com",
+      "note": "empty port"
+    },
+    {
+      "input": "https://example.com:/x",
+      "allow_http": true,
+      "expect": "https://example.com",
+      "note": "empty port"
+    },
+    {
+      "input": "https://example.com:abc/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=bad_port http=bad_port)",
+      "note": "non-numeric port"
+    },
+    {
+      "input": "https://example.com: 8443/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=whitespace_or_control_character http=whitespace_or_control_character; kotlin: https=whitespace_bidi_or_format http=whitespace_bidi_or_format)",
+      "note": "space inside the port"
+    },
+    {
+      "input": "https://example.com:8443:9999/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=invalid_label_character http=invalid_label_character)",
+      "note": "two colons in the authority"
+    },
+    {
+      "input": "https://example.com:0080/",
+      "allow_http": false,
+      "expect": "https://example.com:80",
+      "note": "port with a leading zero"
+    },
+    {
+      "input": "https://example.com:0080/",
+      "allow_http": true,
+      "expect": "https://example.com:80",
+      "note": "port with a leading zero"
+    },
+    {
+      "input": "https://example.com:0443/",
+      "allow_http": false,
+      "expect": "https://example.com",
+      "note": "https default port written with a leading zero"
+    },
+    {
+      "input": "https://example.com:0443/",
+      "allow_http": true,
+      "expect": "https://example.com",
+      "note": "https default port written with a leading zero"
+    },
+    {
+      "input": "https:/example.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=malformed_separator http=malformed_separator; kotlin: https=empty_host http=empty_host)",
+      "note": "single slash after the scheme"
+    },
+    {
+      "input": "https:///example.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=empty_authority http=empty_authority; kotlin: https=empty_host http=empty_host)",
+      "note": "empty authority"
+    },
+    {
+      "input": "https:///",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=empty_host http=empty_host)",
+      "note": "empty authority"
+    },
+    {
+      "input": "https://example.com:8443?q=1",
+      "allow_http": false,
+      "expect": "https://example.com:8443",
+      "note": "query immediately after the port"
+    },
+    {
+      "input": "https://example.com:8443?q=1",
+      "allow_http": true,
+      "expect": "https://example.com:8443",
+      "note": "query immediately after the port"
+    },
+    {
+      "input": "https://example.com#frag",
+      "allow_http": false,
+      "expect": "https://example.com",
+      "note": "fragment"
+    },
+    {
+      "input": "https://example.com#frag",
+      "allow_http": true,
+      "expect": "https://example.com",
+      "note": "fragment"
+    },
+    {
+      "input": "https://example.com%47path/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=percent_in_authority http=percent_in_authority; kotlin: https=percent_in_authority http=percent_in_authority)",
+      "note": "percent-encoded slash before the path"
+    },
+    {
+      "input": "https://example%2Ecom/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=percent_in_authority http=percent_in_authority; kotlin: https=percent_in_authority http=percent_in_authority)",
+      "note": "percent-encoded dot inside the host"
+    },
+    {
+      "input": "not a url",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=whitespace_or_control_character http=whitespace_or_control_character; kotlin: https=whitespace_bidi_or_format http=whitespace_bidi_or_format)",
+      "note": "no scheme and a space"
+    },
+    {
+      "input": "example.com",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=scheme http=scheme)",
+      "note": "bare host name with no scheme"
+    },
+    {
+      "input": "://example.com",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "no scheme name"
+    },
+    {
+      "input": "https://",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "scheme only"
+    },
+    {
+      "input": "https://:8443",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=empty_host http=empty_host)",
+      "note": "port with no host"
+    },
+    {
+      "input": "https://[",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "broken IPv6 literal"
+    },
+    {
+      "input": "https://[]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "empty IPv6 literal"
+    },
+    {
+      "input": "https://[not-ipv6]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=url_parse http=url_parse)",
+      "note": "non-hex digits inside an IPv6 literal"
+    },
+    {
+      "input": "",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=empty_input http=empty_input; kotlin: https=empty_input http=empty_input)",
+      "note": "empty string"
+    },
+    {
+      "input": "   ",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=whitespace_or_control_character http=whitespace_or_control_character; kotlin: https=whitespace_bidi_or_format http=whitespace_bidi_or_format)",
+      "note": "only whitespace"
+    },
+    {
+      "input": "https://exam ple.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=whitespace_or_control_character http=whitespace_or_control_character; kotlin: https=whitespace_bidi_or_format http=whitespace_bidi_or_format)",
+      "note": "space inside the host"
+    },
+    {
+      "input": "https://example.com:8443\n",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=whitespace_or_control_character http=whitespace_or_control_character; kotlin: https=whitespace_bidi_or_format http=whitespace_bidi_or_format)",
+      "note": "trailing newline in the candidate string"
+    },
+    {
+      "input": "javascript:alert(1)",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=malformed_separator http=malformed_separator; kotlin: https=scheme http=scheme)",
+      "note": "non-fetch scheme"
+    },
+    {
+      "input": "file:///etc/passwd",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=empty_authority http=empty_authority; kotlin: https=scheme http=scheme)",
+      "note": "local file scheme"
+    },
+    {
+      "input": "data:text/html,hi",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=malformed_separator http=malformed_separator; kotlin: https=scheme http=scheme)",
+      "note": "data scheme"
+    },
+    {
+      "input": "about:blank",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=malformed_separator http=malformed_separator; kotlin: https=scheme http=scheme)",
+      "note": "about scheme"
+    },
+    {
+      "input": "https://‮example.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=bidi_or_format_character http=bidi_or_format_character; kotlin: https=whitespace_bidi_or_format http=whitespace_bidi_or_format)",
+      "note": "right-to-left override mark inside the host"
+    },
+    {
+      "input": "https://exam​ple.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=bidi_or_format_character http=bidi_or_format_character; kotlin: https=whitespace_bidi_or_format http=whitespace_bidi_or_format)",
+      "note": "zero-width space inside the host"
+    },
+    {
+      "input": "https://examａple.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "fullwidth small letter a"
+    },
+    {
+      "input": "https://Ｅxample.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "fullwidth capital E"
+    },
+    {
+      "input": "https://examplı.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "dotted capital I, which maps to a dotted lowercase i"
+    },
+    {
+      "input": "https://аexample.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "Cyrillic a that looks like a Latin a"
+    },
+    {
+      "input": "https://example.com。/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "ideographic full stop as the separator"
+    },
+    {
+      "input": "https://xn--80ak6aa92e.com/",
+      "allow_http": false,
+      "expect": "https://xn--80ak6aa92e.com",
+      "note": "punycoded Cyrillic label"
+    },
+    {
+      "input": "https://xn--80ak6aa92e.com/",
+      "allow_http": true,
+      "expect": "https://xn--80ak6aa92e.com",
+      "note": "punycoded Cyrillic label"
+    },
+    {
+      "input": "https://äexample.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "combining diaeresis after a"
+    },
+    {
+      "input": "https://U0001F600.example.com/",
+      "allow_http": false,
+      "expect": "https://u0001f600.example.com",
+      "note": "emoji label"
+    },
+    {
+      "input": "https://U0001F600.example.com/",
+      "allow_http": true,
+      "expect": "https://u0001f600.example.com",
+      "note": "emoji label"
+    },
+    {
+      "input": "https://xn--xah292c.xn--fiqs8s/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_code_point http=punycode_code_point)",
+      "note": "A-label that decodes to U+009B U+0759 U+0097: two C0 control characters, which the pinned table disallows"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/",
+      "allow_http": false,
+      "expect": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "note": "63-character label"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/",
+      "allow_http": true,
+      "expect": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+      "note": "63-character label"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=label_too_long http=label_too_long; kotlin: https=label_too_long http=label_too_long)",
+      "note": "64-character label, above the 63-byte DNS limit"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=label_too_long http=label_too_long; kotlin: https=label_too_long http=label_too_long)",
+      "note": "host name at the 253-character limit"
+    },
+    {
+      "input": "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=label_too_long http=label_too_long; kotlin: https=label_too_long http=label_too_long)",
+      "note": "host name above the 253-character limit"
+    },
+    {
+      "input": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "allow_http": false,
+      "expect": "https://example.com",
+      "note": "very long path, which must be stripped"
+    },
+    {
+      "input": "https://example.com/pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+      "allow_http": true,
+      "expect": "https://example.com",
+      "note": "very long path, which must be stripped"
+    },
+    {
+      "input": "https://münchen.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "German u-umlaut: rejected as non_ascii_host_input, so neither stack gets a chance to punycode it its own way"
+    },
+    {
+      "input": "https://münchen.example:8443/x",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "same label with a non-default port"
+    },
+    {
+      "input": "https://mooneye.example/",
+      "allow_http": false,
+      "expect": "https://mooneye.example",
+      "note": "ASCII control label kept beside the non-ASCII labels above it: both stacks see the same bytes, so it is a positive vector"
+    },
+    {
+      "input": "https://mooneye.example/",
+      "allow_http": true,
+      "expect": "https://mooneye.example",
+      "note": "ASCII control label kept beside the non-ASCII labels above it: both stacks see the same bytes, so it is a positive vector"
+    },
+    {
+      "input": "https://中国.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "non-ASCII label: rejected as non_ascii_host_input before either stack can map or punycode it"
+    },
+    {
+      "input": "https://xn--fiqs8s.example/",
+      "allow_http": false,
+      "expect": "https://xn--fiqs8s.example",
+      "note": "the punycode form of the previous label"
+    },
+    {
+      "input": "https://xn--fiqs8s.example/",
+      "allow_http": true,
+      "expect": "https://xn--fiqs8s.example",
+      "note": "the punycode form of the previous label"
+    },
+    {
+      "input": "https://base64i.example/",
+      "allow_http": false,
+      "expect": "https://base64i.example",
+      "note": "ASCII control label kept beside the punycode form below it"
+    },
+    {
+      "input": "https://base64i.example/",
+      "allow_http": true,
+      "expect": "https://base64i.example",
+      "note": "ASCII control label kept beside the punycode form below it"
+    },
+    {
+      "input": "https://xn--b0g500b.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_code_point http=punycode_code_point)",
+      "note": "A-label that decodes to U+2AA2 U+20C5, and U+20C5 is unassigned in the pinned table"
+    },
+    {
+      "input": "https://ß.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "German sharp s: one IDNA stack maps it to \"ss\", another does not, which is why rule 5 never maps non-ASCII host text"
+    },
+    {
+      "input": "https://΢.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "Greek tidal omega: another code point whose IDNA status depends on which version a stack implements"
+    },
+    {
+      "input": "https://漢字.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "kanji label: valid in one IDNA version, mapped away in another, and rejected here either way"
+    },
+    {
+      "input": "https://абв.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "Cyrillic label"
+    },
+    {
+      "input": "https://αβ.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "Greek label"
+    },
+    {
+      "input": "https://naïve.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "diaeresis combining mark"
+    },
+    {
+      "input": "https://ıİ.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "dotted and dotless capital I: a pair whose IDNA status depends on the version a stack implements"
+    },
+    {
+      "input": "https://%E2%80%AEexample.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=percent_in_authority http=percent_in_authority)",
+      "note": "percent-encoded right-to-left override mark, which percent-decoding would reintroduce"
+    },
+    {
+      "input": "https://😀.example.com/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=non_ascii_host_input http=non_ascii_host_input; kotlin: https=non_ascii_host_input http=non_ascii_host_input)",
+      "note": "emoji label"
+    },
+    {
+      "input": "https://xn--mnchen-3ya.example.com/",
+      "allow_http": false,
+      "expect": "https://xn--mnchen-3ya.example.com",
+      "note": "punycoded label under a second-level domain"
+    },
+    {
+      "input": "https://xn--mnchen-3ya.example.com/",
+      "allow_http": true,
+      "expect": "https://xn--mnchen-3ya.example.com",
+      "note": "punycoded label under a second-level domain"
+    },
+    {
+      "input": "https://example.com:0",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=port_out_of_range http=port_out_of_range; kotlin: https=port_out_of_range http=port_out_of_range)",
+      "note": "port zero"
+    },
+    {
+      "input": "https://example.com: 80",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=whitespace_or_control_character http=whitespace_or_control_character; kotlin: https=whitespace_bidi_or_format http=whitespace_bidi_or_format)",
+      "note": "space inside the port"
+    },
+    {
+      "input": "chrome-extension://abc123",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=scheme http=scheme; kotlin: https=scheme http=scheme)",
+      "note": "extension scheme"
+    },
+    {
+      "input": "http://example.com",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=insecure_scheme http=\"http://example.com\"; kotlin: https=insecure_scheme http=\"http://example.com\")",
+      "note": "plaintext scheme without a path"
+    },
+    {
+      "input": "https://example.com./path",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "root label with a path"
+    },
+    {
+      "input": "https://example.com.../",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=trailing_dot http=trailing_dot; kotlin: https=trailing_dot http=trailing_dot)",
+      "note": "three root labels"
+    },
+    {
+      "input": "https://xn--/example",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_shape http=punycode_shape)",
+      "note": "punycode prefix with no encoding"
+    },
+    {
+      "input": "https://user:pass@example.com",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=userinfo http=userinfo; kotlin: https=userinfo http=userinfo)",
+      "note": "userinfo, no path"
+    },
+    {
+      "input": "https://[2001:db8::1%25eth0]/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=percent_in_authority http=percent_in_authority)",
+      "note": "IPv6 zone identifier, percent-encoded"
+    },
+    {
+      "input": "https://xn--tda.example/",
+      "allow_http": false,
+      "expect": "https://xn--tda.example",
+      "note": "A-label for U+00FC in its canonical precomposed form"
+    },
+    {
+      "input": "https://xn--tda.example/",
+      "allow_http": true,
+      "expect": "https://xn--tda.example",
+      "note": "A-label for U+00FC in its canonical precomposed form"
+    },
+    {
+      "input": "https://xn--u-ccb.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_not_canonical http=punycode_not_canonical)",
+      "note": "A-label for U+0075 U+0308: NFC of the decoded label re-encodes differently, so it is not canonical punycode"
+    },
+    {
+      "input": "https://xn--a-xbb.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_not_canonical http=punycode_not_canonical)",
+      "note": "A-label for U+0061 U+0301, the same non-canonical order rule on a different base character"
+    },
+    {
+      "input": "https://xn--zug.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_code_point http=punycode_code_point)",
+      "note": "A-label for U+200B, the only code point that is both format-character and punycode-decodable here"
+    },
+    {
+      "input": "https://xn--266c.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_code_point http=punycode_code_point)",
+      "note": "A-label for U+FDD0, a Unicode noncharacter"
+    },
+    {
+      "input": "https://xn--e28h.example/",
+      "allow_http": false,
+      "expect": "https://xn--e28h.example",
+      "note": "A-label for U+1F600: a supplementary-plane code point, which only the codec round trip can decide"
+    },
+    {
+      "input": "https://xn--e28h.example/",
+      "allow_http": true,
+      "expect": "https://xn--e28h.example",
+      "note": "A-label for U+1F600: a supplementary-plane code point, which only the codec round trip can decide"
+    },
+    {
+      "input": "https://xn---a.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_shape http=punycode_shape)",
+      "note": "encoding part starts with the punycode delimiter"
+    },
+    {
+      "input": "https://xn--ab--cd.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_shape http=punycode_shape)",
+      "note": "encoding part contains a doubled delimiter"
+    },
+    {
+      "input": "https://xn--exa--mple.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=punycode_shape http=punycode_shape; kotlin: https=punycode_shape http=punycode_shape)",
+      "note": "the accepted ASCII host exa--mple, spelled as an A-label"
+    },
+    {
+      "input": "https://xn--999999999999999999999999999999.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_overflow http=punycode_overflow)",
+      "note": "encoding part whose decoded value exceeds the RFC 3492 accumulator limit"
+    },
+    {
+      "input": "https://a--b.example/",
+      "allow_http": false,
+      "expect": "https://a--b.example",
+      "note": "LDH label with hyphens in the second and third position, which the IDNA2008 hyphen rule allows"
+    },
+    {
+      "input": "https://a--b.example/",
+      "allow_http": true,
+      "expect": "https://a--b.example",
+      "note": "LDH label with hyphens in the second and third position, which the IDNA2008 hyphen rule allows"
+    },
+    {
+      "input": "https://ab--cd.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=bad_label http=bad_label; kotlin: https=bad_label http=bad_label)",
+      "note": "LDH label with hyphens in the third and fourth position, which the IDNA2008 hyphen rule rejects"
+    },
+    {
+      "input": "https://xn--a-ecaa.example/",
+      "allow_http": false,
+      "expect": "https://xn--a-ecaa.example",
+      "note": "A-label for U+00A5 U+00A5 U+0061: the grammar checks code-point classes, not scripts or word-ness"
+    },
+    {
+      "input": "https://xn--a-ecaa.example/",
+      "allow_http": true,
+      "expect": "https://xn--a-ecaa.example",
+      "note": "A-label for U+00A5 U+00A5 U+0061: the grammar checks code-point classes, not scripts or word-ness"
+    },
+    {
+      "input": "https://xn--mnchen3ya.example/",
+      "allow_http": false,
+      "expect_reject": true,
+      "reason": "rejected_by_both_stacks (WHATWG: https=url_parse http=url_parse; kotlin: https=punycode_code_point http=punycode_code_point)",
+      "note": "punycode for the German u-umlaut label without its delimiter: not the canonical encoding of that label"
+    },
+    {
+      "input": "https://xn--Proprostnemluvesky-uyb24dma41a.example/",
+      "allow_http": false,
+      "expect": "https://xn--proprostnemluvesky-uyb24dma41a.example",
+      "note": "RFC 3492 7.1 example (D) as published. Its mixed-case spelling is not an A-label (rule 5 requires a lowercase encoding part), and the host is lowercased before rule 5 runs, so this input canonicalises to the lowercase A-label and the decoded labels uppercase P is lost"
+    },
+    {
+      "input": "https://xn--Proprostnemluvesky-uyb24dma41a.example/",
+      "allow_http": true,
+      "expect": "https://xn--proprostnemluvesky-uyb24dma41a.example",
+      "note": "RFC 3492 7.1 example (D) as published. Its mixed-case spelling is not an A-label (rule 5 requires a lowercase encoding part), and the host is lowercased before rule 5 runs, so this input canonicalises to the lowercase A-label and the decoded labels uppercase P is lost"
+    },
+    {
+      "input": "https://xn--proprostnemluvesky-uyb24dma41a.example/",
+      "allow_http": false,
+      "expect": "https://xn--proprostnemluvesky-uyb24dma41a.example",
+      "note": "the lowercase spelling RFC 3492 erratum 9167 asked for, which was Rejected on 2026-09-15. Both stacks accept it: it is the canonical encoding of the lowercase U-label, decoding with U+0070 rather than U+0050, because ASCII lowercasing happens before punycode validation"
+    },
+    {
+      "input": "https://xn--proprostnemluvesky-uyb24dma41a.example/",
+      "allow_http": true,
+      "expect": "https://xn--proprostnemluvesky-uyb24dma41a.example",
+      "note": "the lowercase spelling RFC 3492 erratum 9167 asked for, which was Rejected on 2026-09-15. Both stacks accept it: it is the canonical encoding of the lowercase U-label, decoding with U+0070 rather than U+0050, because ASCII lowercasing happens before punycode validation"
+    }
+  ]
+}

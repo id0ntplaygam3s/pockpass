@@ -1,0 +1,143 @@
+{
+  "spec_version": "3.3.0-draft",
+  "ciphersuite": "DHKEM_X25519_HKDF_SHA256 / HKDF_SHA256 / AES_256_GCM",
+  "kem_id": "0x0020",
+  "kdf_id": "0x0001",
+  "aead_id": "0x0002",
+  "mode": "Base (RFC 9180 Section 3.1)",
+  "info_format": "SHA-256(version_label || len32be(session_id) || session_id || len32be(origin) || origin || len32be(expiry))",
+  "credential_format": "512-byte fixed-size, UTF-8 length-prefixed fields (type 1B + username_len 1B + username + pad + password_len 1B + password + pad + origin_len 1B + pad). Origin is NOT stored in credential; it is bound via HPKE info (§4.3).",
+  "credential_limits": "username and password are limited to 127 bytes each (length byte is uint8). The phone MUST refuse to store credentials exceeding 127 bytes for either field.",
+  "inputs": {
+    "session_id_hex": "a3a4a5a6a7a8a9aaabacadaeafb0b1b2",
+    "session_id_bytes_hex": "a3a4a5a6a7a8a9aaabacadaeafb0b1b2",
+    "origin": "https://bank.example.com",
+    "origin_length_bytes": 24,
+    "expiry_unix": 1735689600,
+    "expiry_hex": "67748580",
+    "version_label": "pockpass-v1",
+    "info_raw_hex": "706f636b706173732d76310000002061336134613561366137613861396161616261636164616561666230623162320000001868747470733a2f2f62616e6b2e6578616d706c652e636f6d000000083637373438353830",
+    "info_raw_length_bytes": 87,
+    "info_hex": "2789c6ca78f49cdc5d327aba31cf77cb629a2f71b354acc6388542b4c49bcbcd",
+    "info_length_bytes": 32,
+    "ext_seed_hex": "7357bc70e6c39c9fb33488b6378c36a628fd5beef3c8b8d9d6e3f35e5f6bb624",
+    "ephemeral_seed_hex": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2",
+    "exporter_context_utf8": "pockpass-ack-exporter",
+    "exporter_context_hex": "706f636b706173732d61636b2d6578706f72746572",
+    "exporter_context_length": 21
+  },
+  "keys": {
+    "ext_public_key_hex": "475a431e5e0f7a19112dc2fa1ffd2371ecd38f54af46814bf0b27e1ebd6a0d58",
+    "ext_private_key_hex": "ac45e978bec534d29a563715efaf69edb1a4f54dd3a8fc324781ec45777c47c6",
+    "ephemeral_public_key_hex": "0640136b59931c68107808c77123ed540ec38353d436ffbd20f042b063d5de08"
+  },
+  "qr": {
+    "binary_size_bytes": 78,
+    "binary_hex": "01a3a4a5a6a7a8a9aaabacadaeafb0b1b2475a431e5e0f7a19112dc2fa1ffd2371ecd38f54af46814bf0b27e1ebd6a0d581868747470733a2f2f62616e6b2e6578616d706c652e636f6d67748580",
+    "base64url": "AaOkpaanqKmqq6ytrq-wsbJHWkMeXg96GREtwvof_SNx7NOPVK9GgUvwsn4evWoNWBhodHRwczovL2JhbmsuZXhhbXBsZS5jb21ndIWA",
+    "base64url_length_chars": 104,
+    "expiry_window": {
+      "max_ttl_seconds": 120,
+      "clock_tolerance_seconds": 30,
+      "accept_rule": "accept iff now - clock_tolerance_seconds <= expiry <= now + max_ttl_seconds + clock_tolerance_seconds",
+      "vectors": [
+        {
+          "now": 1709683200,
+          "expiry": 1709683170,
+          "reason": "exactly now - tolerance, the past-side boundary",
+          "expect_reject": false,
+          "payload_hex": "01a3a4a5a6a7a8a9aaabacadaeafb0b1b2475a431e5e0f7a19112dc2fa1ffd2371ecd38f54af46814bf0b27e1ebd6a0d581868747470733a2f2f62616e6b2e6578616d706c652e636f6d65e7b1e2",
+          "payload_size_bytes": 78,
+          "payload_base64url": "AaOkpaanqKmqq6ytrq-wsbJHWkMeXg96GREtwvof_SNx7NOPVK9GgUvwsn4evWoNWBhodHRwczovL2JhbmsuZXhhbXBsZS5jb21l57Hi"
+        },
+        {
+          "now": 1709683200,
+          "expiry": 1709683169,
+          "reason": "1 s older than the tolerance window",
+          "expect_reject": true,
+          "payload_hex": "01a3a4a5a6a7a8a9aaabacadaeafb0b1b2475a431e5e0f7a19112dc2fa1ffd2371ecd38f54af46814bf0b27e1ebd6a0d581868747470733a2f2f62616e6b2e6578616d706c652e636f6d65e7b1e1",
+          "payload_size_bytes": 78,
+          "payload_base64url": "AaOkpaanqKmqq6ytrq-wsbJHWkMeXg96GREtwvof_SNx7NOPVK9GgUvwsn4evWoNWBhodHRwczovL2JhbmsuZXhhbXBsZS5jb21l57Hh"
+        },
+        {
+          "now": 1709683200,
+          "expiry": 1709683200,
+          "reason": "expiry == now, no tolerance consumed",
+          "expect_reject": false,
+          "payload_hex": "01a3a4a5a6a7a8a9aaabacadaeafb0b1b2475a431e5e0f7a19112dc2fa1ffd2371ecd38f54af46814bf0b27e1ebd6a0d581868747470733a2f2f62616e6b2e6578616d706c652e636f6d65e7b200",
+          "payload_size_bytes": 78,
+          "payload_base64url": "AaOkpaanqKmqq6ytrq-wsbJHWkMeXg96GREtwvof_SNx7NOPVK9GgUvwsn4evWoNWBhodHRwczovL2JhbmsuZXhhbXBsZS5jb21l57IA"
+        },
+        {
+          "now": 1709683200,
+          "expiry": 1709683350,
+          "reason": "exactly now + max_ttl + tolerance, the future-side boundary",
+          "expect_reject": false,
+          "payload_hex": "01a3a4a5a6a7a8a9aaabacadaeafb0b1b2475a431e5e0f7a19112dc2fa1ffd2371ecd38f54af46814bf0b27e1ebd6a0d581868747470733a2f2f62616e6b2e6578616d706c652e636f6d65e7b296",
+          "payload_size_bytes": 78,
+          "payload_base64url": "AaOkpaanqKmqq6ytrq-wsbJHWkMeXg96GREtwvof_SNx7NOPVK9GgUvwsn4evWoNWBhodHRwczovL2JhbmsuZXhhbXBsZS5jb21l57KW"
+        },
+        {
+          "now": 1709683200,
+          "expiry": 1709683351,
+          "reason": "1 s beyond the maximum lifetime",
+          "expect_reject": true,
+          "payload_hex": "01a3a4a5a6a7a8a9aaabacadaeafb0b1b2475a431e5e0f7a19112dc2fa1ffd2371ecd38f54af46814bf0b27e1ebd6a0d581868747470733a2f2f62616e6b2e6578616d706c652e636f6d65e7b297",
+          "payload_size_bytes": 78,
+          "payload_base64url": "AaOkpaanqKmqq6ytrq-wsbJHWkMeXg96GREtwvof_SNx7NOPVK9GgUvwsn4evWoNWBhodHRwczovL2JhbmsuZXhhbXBsZS5jb21l57KX"
+        },
+        {
+          "now": 1709683200,
+          "expiry": 4294967295,
+          "reason": "maximum encodable uint32 expiry, far beyond the window",
+          "expect_reject": true,
+          "payload_hex": "01a3a4a5a6a7a8a9aaabacadaeafb0b1b2475a431e5e0f7a19112dc2fa1ffd2371ecd38f54af46814bf0b27e1ebd6a0d581868747470733a2f2f62616e6b2e6578616d706c652e636f6dffffffff",
+          "payload_size_bytes": 78,
+          "payload_base64url": "AaOkpaanqKmqq6ytrq-wsbJHWkMeXg96GREtwvof_SNx7NOPVK9GgUvwsn4evWoNWBhodHRwczovL2JhbmsuZXhhbXBsZS5jb23_____"
+        }
+      ]
+    }
+  },
+  "credential": {
+    "type": "0x01",
+    "username": "admin",
+    "password": "xK9#mP2$vL5nQ8wR",
+    "origin_stored": false,
+    "origin_bound_via": "HPKE info (§4.3)",
+    "total_size_bytes": 512,
+    "credential_hex": "010561646d696e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010784b39236d503224764c356e51387752000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "credential_first_64_hex": "010561646d696e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "encryption": {
+    "enc_hex": "0640136b59931c68107808c77123ed540ec38353d436ffbd20f042b063d5de08",
+    "ciphertext_hex": "95a6bfe91f26d1e467dbbcdd3f01c83d9abbaa5f366c38cff2de3e8584811e409e7d4853c8b003d1229d4089447cdbb4e4dc303524351c9b5b227073588de6410147a7873bd8ee3d3f62849a6e298d66f20184232abb2375d00ba5b85c90c88c4c9dec061cda5f8a11a788c80c9a9e53d08c5cb7b6ea5dbce4a720efa37c8ee57b14676b4f4bfa6c8f5eced643dbbd24e58dcfc36f5066d5faf6a35d9116fa740765009ecb3a4901e9469fd8cff1e52a4d23ca54e61b7fc549f2d6b1ddf865160d4d2d86c9d0f6196e2293079154a9c48a95790eb62d75d98024deba8cdabd4f68e4dcdf3a1594dd9000c2b0b9095f00f8c9980e606b2b4162fe799d4dcbea3fe08c178474f4ade3a5ff19493f59172dee423701a946772fa6f432428af5322bfefe89c22ca9fe6ed9bbd6e6fc433e4bebbc4ffd21ee3cb66413c1097345f3b1178d53e26128252037ae083c225ce42e46b4617746ae13a9b542ea0a046be83306a6ad88e3f610340dad961fbc9e93a1e43a0ecad99f8c0a1267e19839a3c8e11e36319787baa1da247247b65098432c0cad8c9defc63043e6954d9ea5115ba4671e68ee436f240872d0efcf4d95efe91fb716a366e2b479fe8f16f56f5b985a689d9fe00f66b2a52ec7d38322e5fb4bcc47c7af12e695e19318ffb52391a1814e227073a4c72971ebdcb1dae73c353e75fe1140dbc95f9f056ed8846204f22682a755f5eb35ef55e40140f562f96438",
+    "full_message_hex": "0640136b59931c68107808c77123ed540ec38353d436ffbd20f042b063d5de0895a6bfe91f26d1e467dbbcdd3f01c83d9abbaa5f366c38cff2de3e8584811e409e7d4853c8b003d1229d4089447cdbb4e4dc303524351c9b5b227073588de6410147a7873bd8ee3d3f62849a6e298d66f20184232abb2375d00ba5b85c90c88c4c9dec061cda5f8a11a788c80c9a9e53d08c5cb7b6ea5dbce4a720efa37c8ee57b14676b4f4bfa6c8f5eced643dbbd24e58dcfc36f5066d5faf6a35d9116fa740765009ecb3a4901e9469fd8cff1e52a4d23ca54e61b7fc549f2d6b1ddf865160d4d2d86c9d0f6196e2293079154a9c48a95790eb62d75d98024deba8cdabd4f68e4dcdf3a1594dd9000c2b0b9095f00f8c9980e606b2b4162fe799d4dcbea3fe08c178474f4ade3a5ff19493f59172dee423701a946772fa6f432428af5322bfefe89c22ca9fe6ed9bbd6e6fc433e4bebbc4ffd21ee3cb66413c1097345f3b1178d53e26128252037ae083c225ce42e46b4617746ae13a9b542ea0a046be83306a6ad88e3f610340dad961fbc9e93a1e43a0ecad99f8c0a1267e19839a3c8e11e36319787baa1da247247b65098432c0cad8c9defc63043e6954d9ea5115ba4671e68ee436f240872d0efcf4d95efe91fb716a366e2b479fe8f16f56f5b985a689d9fe00f66b2a52ec7d38322e5fb4bcc47c7af12e695e19318ffb52391a1814e227073a4c72971ebdcb1dae73c353e75fe1140dbc95f9f056ed8846204f22682a755f5eb35ef55e40140f562f96438",
+    "enc_length_bytes": 32,
+    "ciphertext_length_bytes": 528,
+    "tag_length_bytes": 16
+  },
+  "decryption": {
+    "decrypted_length_bytes": 512,
+    "matches_credential": true,
+    "decrypted_type": "0x1",
+    "decrypted_username": "admin",
+    "decrypted_password": "xK9#mP2$vL5nQ8wR"
+  },
+  "exporter": {
+    "exporter_context_hex": "706f636b706173732d61636b2d6578706f72746572",
+    "exporter_length": 32,
+    "exporter_secret_hex": "d41438c6a35d03ea6da5fd3dcfd7e0149bf5eecaae44e4d89455e9ac22c8ea9e"
+  },
+  "ack": {
+    "status": "0x00 (success)",
+    "session_id_hex": "a3a4a5a6",
+    "error_code": "0x00 (none)",
+    "plaintext_hex": "00a3a4a5a60000000000000000000000000000000000000000000000000000",
+    "plaintext_length_bytes": 31,
+    "encrypted_format": "nonce(12B) || encrypted_31B || tag(16B) = 59 bytes total"
+  },
+  "rejection_tests": {
+    "info_mismatch": "Correctly rejected",
+    "wrong_key": "Correctly rejected"
+  }
+}

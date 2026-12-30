@@ -1,0 +1,166 @@
+{
+  "generated_by": "docs/vectors/rfc3492-errata.mjs",
+  "source": {
+    "url": "https://www.rfc-editor.org/errata_search.php?rfc=3492&rec=50",
+    "sha256": "80ad44ca9f3ef4cd089cec3d809dca0b013ede8d1aa42c0f429cbc95a28545a7",
+    "fetched_by": "docs/receipts/punycode-fetch.sh",
+    "committed_at": "docs/receipts/punycode/rfc3492-errata.html"
+  },
+  "rfc": {
+    "number": 3492,
+    "title": "Punycode: A Bootstring encoding of Unicode for Internationalized Domain Names in Applications (IDNA)",
+    "published": "2003-03",
+    "text_sha256": "d1848b1b4f01e20708a64f42394e5f4b840141935bed7f09ad7baeb6693b8772",
+    "text_committed_at": "docs/receipts/punycode/rfc3492.txt"
+  },
+  "status_groups": [
+    {
+      "label": "Verified",
+      "declared_count": 1,
+      "records_parsed": 1
+    },
+    {
+      "label": "Held for Document Update",
+      "declared_count": 1,
+      "records_parsed": 1
+    },
+    {
+      "label": "Rejected",
+      "declared_count": 1,
+      "records_parsed": 1
+    }
+  ],
+  "record_count": 3,
+  "records": [
+    {
+      "id": "265",
+      "status": "Verified",
+      "status_group": "Verified",
+      "type": "Technical",
+      "reported_by": "Adam Costello",
+      "date_reported": "2003-04-28",
+      "held_by": null,
+      "rejected_by": null,
+      "date_rejected": null,
+      "section": "6.4",
+      "says": [
+        "where maxint is the greatest integer for which maxint + 1 cannot be",
+        "represented."
+      ],
+      "should_say": [
+        "where maxint is the maximum value of an integer variable."
+      ],
+      "notes": [],
+      "ad_note": []
+    },
+    {
+      "id": "3026",
+      "status": "Held for Document Update",
+      "status_group": "Held for Document Update",
+      "type": "Technical",
+      "reported_by": "Mathias Bynens",
+      "date_reported": "2011-11-11",
+      "held_by": "Brian Haberman",
+      "rejected_by": null,
+      "date_rejected": null,
+      "section": "7.1",
+      "says": [
+        "(I) Russian (Cyrillic):",
+        "U+043F u+043E u+0447 u+0435 u+043C u+0443 u+0436 u+0435 u+043E",
+        "u+043D u+0438 u+043D u+0435 u+0433 u+043E u+0432 u+043E u+0440",
+        "u+044F u+0442 u+043F u+043E u+0440 u+0443 u+0441 u+0441 u+043A",
+        "u+0438",
+        "Punycode: b1abfaaepdrnnbgefbaDotcwatmq2g4l"
+      ],
+      "should_say": [
+        "(I) Russian (Cyrillic):",
+        "U+043F u+043E u+0447 u+0435 u+043C u+0443 u+0436 u+0435 u+043E",
+        "u+043D u+0438 u+043D u+0435 u+0433 u+043E u+0432 u+043E u+0440",
+        "u+044F u+0442 u+043F u+043E u+0440 u+0443 u+0441 u+0441 u+043A",
+        "u+0438",
+        "Punycode: b1abfaaepdrnnbgefbadotcwatmq2g4l"
+      ],
+      "notes": [
+        "The uppercase `D` in the encoded string appears to be a typo."
+      ],
+      "ad_note": []
+    },
+    {
+      "id": "9167",
+      "status": "Rejected",
+      "status_group": "Rejected",
+      "type": "Technical",
+      "reported_by": "Jake McClintock",
+      "date_reported": "2026-09-08",
+      "held_by": null,
+      "rejected_by": "Andy Newton",
+      "date_rejected": "2026-09-15",
+      "section": "7.1",
+      "says": [
+        "(D) Czech: Pro<ccaron>prost<ecaron>nemluv<iacute><ccaron>esky",
+        "U+0050 u+0072 u+006F u+010D u+0070 u+0072 u+006F u+0073 u+0074",
+        "u+011B u+006E u+0065 u+006D u+006C u+0075 u+0076 u+00ED u+010D",
+        "u+0065 u+0073 u+006B u+0079",
+        "Punycode: Proprostnemluvesky-uyb24dma41a"
+      ],
+      "should_say": [
+        "(D) Czech: Pro<ccaron>prost<ecaron>nemluv<iacute><ccaron>esky",
+        "U+0050 u+0072 u+006F u+010D u+0070 u+0072 u+006F u+0073 u+0074",
+        "u+011B u+006E u+0065 u+006D u+006C u+0075 u+0076 u+00ED u+010D",
+        "u+0065 u+0073 u+006B u+0079",
+        "Punycode: proprostnemluvesky-uyb24dma41a"
+      ],
+      "notes": [
+        "The uppercase `P` in the encoded string appears to be a typo."
+      ],
+      "ad_note": [
+        "See list discussion: https://mailarchive.ietf.org/arch/msg/idna-update/Hl0WFm5g5DDbJVpLz12P3ZZepaI/",
+        "Report New Erratum",
+        "rfc-editor.org is maintained by the",
+        "Internet Engineering Task Force",
+        "Useful links",
+        "IETF.org",
+        "IRTF.org",
+        "IAB.org",
+        "Datatracker",
+        "Author Resources",
+        "Contact Us",
+        "RFC Editor",
+        "rfc-dist Info Page",
+        "rfc-interest Info Page"
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "id": "265",
+      "status": "Verified",
+      "status_group": "Verified",
+      "section": "6.4",
+      "says_punycode": null,
+      "should_say_punycode": null,
+      "quoted_value_still_in_the_rfc_text": false,
+      "corrected_value_already_in_the_rfc_text": false
+    },
+    {
+      "id": "3026",
+      "status": "Held for Document Update",
+      "status_group": "Held for Document Update",
+      "section": "7.1",
+      "says_punycode": "b1abfaaepdrnnbgefbaDotcwatmq2g4l",
+      "should_say_punycode": "b1abfaaepdrnnbgefbadotcwatmq2g4l",
+      "quoted_value_still_in_the_rfc_text": true,
+      "corrected_value_already_in_the_rfc_text": false
+    },
+    {
+      "id": "9167",
+      "status": "Rejected",
+      "status_group": "Rejected",
+      "section": "7.1",
+      "says_punycode": "Proprostnemluvesky-uyb24dma41a",
+      "should_say_punycode": "proprostnemluvesky-uyb24dma41a",
+      "quoted_value_still_in_the_rfc_text": true,
+      "corrected_value_already_in_the_rfc_text": false
+    }
+  ]
+}
