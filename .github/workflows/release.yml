@@ -1,0 +1,154 @@
+# Debug releases: the Android debug APK and the extension bundle, without cloning.
+#
+# What D68 rules: this action builds a debug release on `workflow_dispatch` and on
+# pushes of `v*` tags, so updates are visible without pulling the repository down.
+# The artifact set is fixed by the ruling - the debug APK and the extension bundle -
+# and nothing else: the unsigned release APK and the wss-only release checks are the
+# ci.yml `android` job's business, which gates every commit on main already.
+#
+# The two triggers differ in one place only: a `v*` tag push additionally publishes
+# the two files as a GitHub Release, after the tag is checked to carry the same
+# version the tree's three manifests agree on (gate G4). A manual run uploads the
+# artifacts to the workflow run (kept 14 days) and creates no release.
+#
+# The Android steps mirror the ci.yml `android` job exactly - same JDK, same SDK
+# platforms and build-tools, same wrapper fetch - because they are the shape that
+# job is proven green with. This workflow does not re-run the gates: a tag points
+# at a commit CI has already gated, and the parity check below is the one gate that
+# protects a release specifically (a version-named artifact must carry the version).
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  bundles:
+    name: debug APK + extension bundle
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: accept Android SDK licenses
+        run: |
+          mkdir -p "$ANDROID_HOME/licenses"
+          echo "8933bad161af4178b1185d1a37fbf41ea5269c55" > "$ANDROID_HOME/licenses/android-sdk-license"
+          echo "d56f5187479451eabf01fb78af6dfcb131a6481e" >> "$ANDROID_HOME/licenses/android-sdk-license"
+      - name: install Android SDK command-line tools
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          cd "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o commandlinetools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+          unzip -q commandlinetools.zip
+          mv cmdline-tools latest
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          echo y | sdkmanager --licenses >/dev/null 2>&1 || true
+      - name: install Android SDK platforms + build-tools
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" 2>&1
+      # The artifact names carry the version, so the three copies behind it must agree
+      # before anything is built or named: manifest.json, package.json, build.gradle.
+      - name: the three version copies must agree
+        run: python3 docs/receipts/check-version-parity.py
+      - name: fetch the Gradle wrapper jar and verify it against Gradle's published checksum
+        run: bash android/a1-shell/scripts/fetch-gradle-wrapper.sh
+      - name: assembleDebug
+        run: |
+          cd android/a1-shell
+          chmod +x gradlew
+          ./gradlew assembleDebug 2>&1 | tee gradle-build.log
+      - name: stage the bundles
+        run: |
+          set -eu
+          version="$(python3 -c 'import json; print(json.load(open("extension/manifest.json"))["version"])')"
+          # A v* tag must carry the version the tree carries, or the release would be
+          # named for one version and hold artifacts of another. Manual runs are not
+          # tagged and skip this check.
+          case "$GITHUB_REF" in
+            refs/tags/v*)
+              if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+                echo "TAG_VERSION_MISMATCH tag=$GITHUB_REF_NAME tree=v$version"
+                echo "A release tag must carry the version the manifests agree on (gate G4)."
+                exit 1
+              fi
+              ;;
+          esac
+          mkdir -p dist
+          test -f android/a1-shell/a1-shell/build/outputs/apk/debug/a1-shell-debug.apk
+          cp android/a1-shell/a1-shell/build/outputs/apk/debug/a1-shell-debug.apk \
+             "dist/pockpass-$version-debug.apk"
+          # The extension bundle is the runtime file set: the manifest and everything it
+          # loads. test/, scripts/ and probe/ are development-only (gates, generators,
+          # the quarantined scanner); package-lock.json installs nothing at runtime.
+          rm -rf bundle && mkdir -p bundle/pockpass-extension
+          cp -a extension/manifest.json extension/background extension/content \
+                extension/icons extension/options extension/popup extension/protocol \
+                extension/vendor extension/package.json extension/README.md \
+                bundle/pockpass-extension/
+          (cd bundle && zip -rqX "../dist/pockpass-$version-extension.zip" pockpass-extension)
+          echo "$version" > dist/VERSION
+          ls -la dist
+      - name: upload bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: pockpass-bundles
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
+
+  # Tag pushes only: publish the same two files as a GitHub Release so the update is
+  # visible on the Releases page. A manual run has no tag to name a release after and
+  # leaves its artifacts on the workflow run instead.
+  github-release:
+    name: publish the GitHub Release (tag pushes only)
+    needs: bundles
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: download the bundles
+        uses: actions/download-artifact@v4
+        with:
+          name: pockpass-bundles
+          path: dist/
+      - name: create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          version="$(cat dist/VERSION)"
+          tag="$GITHUB_REF_NAME"
+          cat > release-notes.md <<EOF
+          Debug build of the tree tagged \`$tag\`.
+
+          - \`pockpass-$version-debug.apk\` - debug-signed and installable (sideload or
+            \`adb install\`). Debug builds carry the debug-only overrides the release
+            config confines to debug: the CI \`android\` job checks the release half is
+            wss-only with no debug bypass.
+          - \`pockpass-$version-extension.zip\` - unzip, open \`chrome://extensions\`,
+            enable developer mode, \`Load unpacked\`, select the \`pockpass-extension\`
+            folder.
+
+          The version copies (extension manifest, extension package.json, Android
+          versionName) were checked to agree on this tag's tree (gate G4), and the tag
+          carries that same version.
+          EOF
+          # --repo is explicit because this job has no checkout step: gh cannot infer
+          # the repository from a git remote when there is no remote to read.
+          gh release create "$tag" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Pockpass $tag" \
+            --notes-file release-notes.md \
+            "dist/pockpass-$version-debug.apk" \
+            "dist/pockpass-$version-extension.zip"
+          echo "RELEASE_CREATED $tag"
