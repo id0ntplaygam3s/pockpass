@@ -6,10 +6,12 @@
 # and nothing else: the unsigned release APK and the wss-only release checks are the
 # ci.yml `android` job's business, which gates every commit on main already.
 #
-# The two triggers differ in one place only: a `v*` tag push additionally publishes
-# the two files as a GitHub Release, after the tag is checked to carry the same
-# version the tree's three manifests agree on (gate G4). A manual run uploads the
-# artifacts to the workflow run (kept 14 days) and creates no release.
+# The two triggers differ: a `v*` tag push additionally publishes the two files as
+# a GitHub Release, after the tag is checked to carry the same version the tree's
+# three manifests agree on (gate G4), and tags the relay image on Docker Hub with
+# the version (D69 - a registry tag, not a release asset, so the D68 asset ruling
+# is unchanged). A manual run uploads the artifacts to the workflow run (kept 14
+# days) and creates no release.
 #
 # The Android steps mirror the ci.yml `android` job exactly - same JDK, same SDK
 # platforms and build-tools, same wrapper fetch - because they are the shape that
@@ -152,3 +154,29 @@ jobs:
             "dist/pockpass-$version-debug.apk" \
             "dist/pockpass-$version-extension.zip"
           echo "RELEASE_CREATED $tag"
+
+  # Tag pushes only: the relay image also gets the version tag on Docker Hub (D69).
+  # `latest` is ci.yml's business - every gated merge to main moves it - so this
+  # job adds only the version-named tag, letting a deployment pull a release by
+  # version. It re-runs the one gate that protects a release specifically (G4,
+  # version parity); the gate suite belongs to ci.yml, which gated this commit
+  # when it landed on main.
+  relay-image:
+    name: publish relay image (version tag)
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: the three version copies must agree
+        run: python3 docs/receipts/check-version-parity.py
+      - name: log in to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+      - name: build and push the version tag
+        run: |
+          set -eu
+          docker build -t "id0ntplaygam3s/pockpass-relay:$GITHUB_REF_NAME" relay/
+          docker push "id0ntplaygam3s/pockpass-relay:$GITHUB_REF_NAME"
+          echo "IMAGE_PUBLISHED id0ntplaygam3s/pockpass-relay:$GITHUB_REF_NAME"

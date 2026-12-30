@@ -2190,3 +2190,38 @@ The owner's rulings of 2026-12-30, folded into one decision because they interac
 - A gate run on a `git archive` tarball of the purged tree cannot materialise the purged
   citations (there is no history to read); that is the documented degradation, not a
   regression.
+
+## D69 - the relay image publishes to Docker Hub on gated main merges and version tags (2026-12-30)
+
+Owner ruling (2026-12-30, after the repository went public): wire CI to push the relay
+image to Docker Hub, so `latest` tracks gated `main` and each `v*` release also gets
+its version tag. This amends the recorded stance in D26 and the `publish-image` job
+comment, both of which treated publishing as inert until digest-pinning and registry
+credentials existed.
+
+What was decided, and what was not:
+
+- **Registry**: Docker Hub (`id0ntplaygam3s/pockpass-relay`), not GHCR. The README
+  badge and `deploy/compose.yml` already reference the Hub image; GHCR would have
+  broken both for no gain.
+- **Trigger shape**: `latest` moves on a push to `main` only, behind every gate
+  (`needs:` all twelve gate jobs in ci.yml; the inert job carried only eight, and a
+  red extension, provenance or Android gate must block the publish too). Version
+  tags (`v*`) are release.yml's business: the tag push builds the same image and
+  adds the version-named tag. A manual `workflow_dispatch` run publishes nothing.
+- **Asset set unchanged**: D68 stands - the GitHub Release keeps exactly the debug
+  APK and the extension bundle. The image tag is a registry publication, not a
+  release asset; the unsigned release APK stays off Releases.
+- **Credentials**: `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` repository secrets
+  (owner-provided Docker Hub PAT, verified against the registry auth endpoint and a
+  `docker login` before being stored). The workflow logs in with `--password-stdin`;
+  the token is never echoed.
+- **No new action pins**: the jobs use the runner's docker CLI directly instead of
+  `docker/login-action` / `docker/build-push-action`, so no SHA pin or provenance
+  entry is added (the checkout pin is the existing one every other job uses).
+- **D26 relationship**: D26 resolved the chicken-and-egg as "publish first, then pin
+  the digest the registry reports." Publishing now exists; pinning the
+  registry-reported digest in `deploy/compose.yml` is the follow-up decision this
+  ruling unblocks, deliberately not taken here. The Hub's `latest` before this change
+  was a manual push from 2026-12-09; the first gated CI publish replaces it, and that
+  digest change is the verification signal.

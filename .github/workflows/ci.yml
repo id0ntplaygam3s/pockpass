@@ -2,9 +2,9 @@
 #
 # Every gate runs inside a pinned container image instead of the runner's own
 # toolchain, so CI and a maintainer's laptop execute byte-identical Go and Node
-# versions (the same commands the local gate harnesses run). Nothing here
-# publishes, deploys, or contacts a registry: the publish job is inert unless a human
-# deliberately fills it in (see the comment in that job).
+# versions (the same commands the local gate harnesses run). The one job that
+# contacts a registry is `publish-image` (D69): on a gated merge to main it pushes
+# the relay image to Docker Hub. Nothing here deploys.
 name: ci
 
 on:
@@ -555,25 +555,37 @@ jobs:
           path: android/a1-shell/a1-shell/build/outputs/apk/release/a1-shell-release-unsigned.apk
 
   # ------------------------------------------------------------------- publish
-  # INERT ON PURPOSE. Publishing an image is a human decision: enable only after
-  # (1) the image is pinned by digest in docker-compose.yml and (2) registry
-  # credentials exist as repository secrets. Until then the `if` is a hard false and
-  # the step cannot run, even on a release tag.
+  # D69 (owner ruling, 2026-12-30): publishing is enabled. `latest` moves on a
+  # gated merge to main only; version tags are release.yml's business. The
+  # prerequisites D26 recorded are met: registry credentials exist as repository
+  # secrets (DOCKERHUB_USERNAME / DOCKERHUB_TOKEN). D26's ordering - publish first,
+  # then pin the digest the registry reports - is honoured by publishing here;
+  # pinning that digest in deploy/compose.yml is the follow-up decision this
+  # unblocks, deliberately not taken in this change.
   #
   # Which digest to pin, measured 2026-11-30: `docker build -q` prints the image *config*
   # digest, and the config carries a build timestamp, so two builds of identical content
   # print different digests. What was identical across rebuilds with the pinned base images
-  # is the layer set (RootFS.Layers). So: publish first, then pin the digest the registry
-  # reports for that published image, and never compare a local `docker build -q` line
-  # against a registry digest as if they were the same quantity. See DECISIONS D26.
+  # is the layer set (RootFS.Layers). So: pin the digest the registry reports for the
+  # published image, and never compare a local `docker build -q` line against a registry
+  # digest as if they were the same quantity. See DECISIONS D26.
   publish-image:
-    name: publish relay image (disabled)
-    if: ${{ false && startsWith(github.ref, 'refs/tags/v') }}
-    # Every gate, not just the ones that happen to build the image. If publishing is ever
-    # enabled, a failing crypto or vectors gate must block it too.
-    needs: [lint, test, fuzz, vectors, origins, a-label-grammar, cross-impl, smoke]
+    name: publish relay image (main only)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Every gate, not just the ones that happen to build the image: a failing
+    # crypto or vectors gate must block the publish too.
+    needs: [lint, test, fuzz, vectors, origins, a-label-grammar, cross-impl, ext-id, ext-gates, provenance, smoke, android]
     runs-on: ubuntu-24.04
     steps:
-      - run: |
-          echo "image publishing is deliberately disabled; see the comment above"
-          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: log in to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+      - name: build and push latest
+        run: |
+          set -eu
+          docker build -t id0ntplaygam3s/pockpass-relay:latest relay/
+          docker push id0ntplaygam3s/pockpass-relay:latest
+          echo "IMAGE_PUBLISHED id0ntplaygam3s/pockpass-relay:latest"
