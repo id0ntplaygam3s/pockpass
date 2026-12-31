@@ -149,7 +149,7 @@ jobs:
           # the repository from a git remote when there is no remote to read.
           gh release create "$tag" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Pockpass $tag" \
+            --title "Pockpass ${tag#v}" \
             --notes-file release-notes.md \
             "dist/pockpass-$version-debug.apk" \
             "dist/pockpass-$version-extension.zip"
